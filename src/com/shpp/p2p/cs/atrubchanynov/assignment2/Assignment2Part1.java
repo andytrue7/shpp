@@ -1,115 +1,90 @@
 package com.shpp.p2p.cs.atrubchanynov.assignment2;
 
-import java.util.Scanner;
+import com.shpp.cs.a.console.TextProgram;
 
 /**
  * Contains methods to find square roots in a square equation based on the input values
  */
-public class Assignment2Part1 {
+public class Assignment2Part1 extends TextProgram {
+    private static final int NUM_OF_COEFFICIENTS = 3;
+    private static final String INPUT_DATA_TEMPLATE = "Please enter %s: ";
+    private static final String TWO_ROOTS_TEMPLATE = "There are two roots: %.1f and %.1f";
+    private static final String ONE_ROOT_TEMPLATE = "There is one root: %.1f";
+    private static final String ZERO_ROOT_TEMPLATE = "There are no real roots";
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+    private static final String[] coefficientsNames = {"a", "b", "c"};
 
-        double a = getCoefficient(sc, "Please enter a: ");
-        double b = getCoefficient(sc,  "Please enter b: ");
-        double c = getCoefficient(sc,  "Please enter c: ");
+    @Override
+    public void run() {
+        double[] coefficients = getCoefficientsFromInput();
+        double[] roots = findSquareRoots(coefficients);
 
-        calcSquareRoots(a, b, c);
+        printRoots(roots);
+    }
+
+    private void printRoots(double[] roots) {
+        switch (roots.length) {
+            case 1:
+                print(String.format(ONE_ROOT_TEMPLATE, roots[0]));
+                break;
+            case 2:
+                print(String.format(TWO_ROOTS_TEMPLATE, roots[0], roots[1]));
+                break;
+            default:
+                print(ZERO_ROOT_TEMPLATE);
+        }
+    }
+
+    private double[] getCoefficientsFromInput() {
+        double[] coefficients = new double[NUM_OF_COEFFICIENTS];
+        int i = 0;
+        while (i < NUM_OF_COEFFICIENTS) {
+            print(String.format(INPUT_DATA_TEMPLATE, coefficientsNames[i]));
+            coefficients[i] = readDouble();
+            i++;
+        }
+
+        return coefficients;
     }
 
     /**
-       * Gets the equation coefficient from the user input
+     * Finds square roots of an equation based on coefficients and discriminant.
      *
-     * @param sc The scanner object
-     * @param prompt The text showing a user what action expected
-     * @return the value from the user input as double
+     * @param coefficients user-input coefficients collected as an array of doubles
      */
-    private static double getCoefficient(Scanner sc, String prompt) {
-        System.out.print(prompt);
-        return sc.nextDouble();
-    }
+    private double[] findSquareRoots(double[] coefficients) {
+        double a = coefficients[0];
 
-    /**
-     * Calculates square roots of an equation based on coefficients and discriminant.
-     * Prints the result to the console
-     *
-     * @param a first coefficient
-     * @param b second coefficient
-     * @param c third coefficient
-     */
-    private static void calcSquareRoots(double a, double b, double c) {
-        double squareRoot1;
-        double squareRoot2;
-        double discriminant = calcDiscriminant(a, b, c);
+        if (a == 0) {
+            throw new IllegalArgumentException("Leading coefficient (a) can't be zero");
+        }
+
+        double b = coefficients[1];
+        double c = coefficients[2];
+        double discriminant = b * b - 4 * a * c;
 
         if (discriminant > 0) {
-            squareRoot1 =  calcRootOne(discriminant, a, b);
-            squareRoot2 = calcRootTwo(discriminant, a, b);
-            display(squareRoot1, squareRoot2);
-        } else if (discriminant == 0){
-            squareRoot1 = calcRootOne(discriminant, a, b);
-            display(squareRoot1);
+            return calcRoots(discriminant, a, b);
+        } else if (discriminant == 0) {
+            return new double[]{calcRoots(discriminant, a, b)[0]};
         } else {
-            display();
+            return new double[0];
         }
     }
 
     /**
-     * Calculates a discriminant
-     * @param a first coefficient
-     * @param b second coefficient
-     * @param c third coefficient
-     * @return the result of applied formula as a double
-     */
-    private static double calcDiscriminant(double a,double b,double c) {
-        return b*b - 4*a*c;
-    }
-
-    /**
-     * Calculates the first root
+     * Calculates the roots
+     * Adding 0.0 to the first root to avoid -0.0 case in the result
+     *
      * @param discriminant discriminant
      * @param a            first coefficient
      * @param b            second coefficient
      * @return the result of applied formula as a double
      */
-    private static double calcRootOne(double discriminant, double a, double b){
-        return (-b + Math.sqrt(discriminant)) / (2 * a);
-    }
+    private double[] calcRoots(double discriminant, double a, double b) {
+        double sqrtD = Math.sqrt(discriminant);
+        double twoA = 2 * a;
 
-    /**
-     * Calculates the second root
-     * @param discriminant discriminant
-     * @param a            first coefficient
-     * @param b            second coefficient
-     * @return the result of applied formula as a double
-     */
-    private static double calcRootTwo(double discriminant, double a, double b){
-        return (-b - Math.sqrt(discriminant)) / (2 * a);
-    }
-
-    /**
-     * Displays the single root
-     *
-     * @param squareRoot a found root to display
-     */
-    private static void display(double squareRoot) {
-        System.out.println("There is one root: " + squareRoot);
-    }
-
-    /**
-     * Displays both roots
-     *
-     * @param squareRoot1 the first root to display
-     * @param squareRoot2 the second root to display
-     */
-    private static void display(double squareRoot1, double squareRoot2) {
-        System.out.println("There are two roots: " + squareRoot1 + " and " + squareRoot2);
-    }
-
-    /**
-     * Displays no roots found
-     */
-    private static void display() {
-        System.out.println("There are no real roots");
+        return new double[]{(-b + sqrtD) / twoA + 0.0, (-b - sqrtD) / twoA};
     }
 }
