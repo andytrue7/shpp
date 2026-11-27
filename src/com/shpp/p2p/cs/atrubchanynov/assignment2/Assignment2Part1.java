@@ -1,6 +1,7 @@
 package com.shpp.p2p.cs.atrubchanynov.assignment2;
 
 import com.shpp.cs.a.console.TextProgram;
+import java.util.Locale;
 
 /**
  * Contains methods to find square roots in a square equation based on the input values
@@ -16,12 +17,19 @@ public class Assignment2Part1 extends TextProgram {
 
     @Override
     public void run() {
+        Locale.setDefault(Locale.forLanguageTag("en-US"));
+
         double[] coefficients = getCoefficientsFromInput();
         double[] roots = findSquareRoots(coefficients);
 
         printRoots(roots);
     }
 
+    /**
+     * Prints found roots to the console.
+     *
+     * @param roots roots to print passed as an array of doubles
+     */
     private void printRoots(double[] roots) {
         switch (roots.length) {
             case 1:
@@ -35,13 +43,28 @@ public class Assignment2Part1 extends TextProgram {
         }
     }
 
+    /**
+     *  Requests coefficients from a user input
+     * @return coefficients as an array of doubles
+     */
     private double[] getCoefficientsFromInput() {
         double[] coefficients = new double[NUM_OF_COEFFICIENTS];
         int i = 0;
         while (i < NUM_OF_COEFFICIENTS) {
             print(String.format(INPUT_DATA_TEMPLATE, coefficientsNames[i]));
-            coefficients[i] = readDouble();
-            i++;
+
+            try {
+                double inputValue = readDouble();
+
+                if (Double.isNaN(inputValue) || Double.isInfinite(inputValue)) {
+                    continue;
+                }
+
+                coefficients[i] = inputValue;
+                i++;
+            } catch (Exception ignored) {
+                readLine();
+            }
         }
 
         return coefficients;
@@ -64,27 +87,14 @@ public class Assignment2Part1 extends TextProgram {
         double discriminant = b * b - 4 * a * c;
 
         if (discriminant > 0) {
-            return calcRoots(discriminant, a, b);
+            double sqrtD = Math.sqrt(discriminant);
+            double twoA = 2 * a;
+
+            return new double[]{(-b + sqrtD) / twoA + 0.0, (-b - sqrtD) / twoA + 0.0};
         } else if (discriminant == 0) {
-            return new double[]{calcRoots(discriminant, a, b)[0]};
+            return new double[]{-b / 2 * a + 0.0};
         } else {
             return new double[0];
         }
-    }
-
-    /**
-     * Calculates the roots
-     * Adding 0.0 to the first root to avoid -0.0 case in the result
-     *
-     * @param discriminant discriminant
-     * @param a            first coefficient
-     * @param b            second coefficient
-     * @return the result of applied formula as a double
-     */
-    private double[] calcRoots(double discriminant, double a, double b) {
-        double sqrtD = Math.sqrt(discriminant);
-        double twoA = 2 * a;
-
-        return new double[]{(-b + sqrtD) / twoA + 0.0, (-b - sqrtD) / twoA};
     }
 }
