@@ -11,31 +11,42 @@ import java.awt.*;
  */
 public class Assignment2Part2 extends WindowProgram {
 
-    /* The default W and H of the window. These constants will tell Java to
-     * create a window whose size is *approximately* given by these dimensions. You should
-     * not directly use these constants in your program; instead, use getWidth() and
-     * getHeight(), which return the *exact* width and height of the window.
+    /**
+     * The default W of the window. This constant will tell Java to
+     * create a window whose width is *approximately* given by this constant. You should
+     * not directly use this constant in your program; instead, use getWidth()
+     * which return the *exact* width of the window.
      */
-    public static final int APPLICATION_WIDTH = 500;
-    public static final int APPLICATION_HEIGHT = 500;
+    public static final int APPLICATION_WIDTH = 100;
 
-    /*
-     * The circle diameter to define a circle size
+    /**
+     * The default H of the window. This constant will tell Java to
+     * create a window whose height is *approximately* given by this constant. You should
+     * not directly use this constant in your program; instead, use getHeight(),
+     * which return the *exact* height of the window.
      */
-    private static final double CIRCLE_DIAMETER = 90;
+    public static final int APPLICATION_HEIGHT = 300;
 
+    /**
+     * The circle diameter ratio to define a diameter based on the smaller side
+     */
+    private static final double CIRCLE_DIAMETER_RATIO = 0.3;
+
+    @Override
     public void run() {
-        double width = getWidth();
-        double height = getHeight();
-        double diameter = CIRCLE_DIAMETER;
+        double diameter = Math.min(getWidth(), getHeight()) * CIRCLE_DIAMETER_RATIO;
         double radius = diameter / 2;
 
-        drawCircle(0, 0);
-        drawCircle(width - diameter, 0);
-        drawCircle(0, height - diameter);
-        drawCircle(width - diameter, height - diameter);
 
-        drawRect(radius, radius, width - diameter, height - diameter);
+        for (int row = 0; row < 2; row++) {
+            for (int col = 0; col < 2; col++) {
+                double posX = col == 0 ? 0 : getWidth() - diameter;
+                double posY = row == 0 ? 0 : getHeight() - diameter;
+                drawCircle(posX, posY, diameter, diameter);
+            }
+        }
+
+        drawRect(radius, radius, getWidth() - diameter, getHeight() - diameter);
     }
 
     /**
@@ -44,8 +55,8 @@ public class Assignment2Part2 extends WindowProgram {
      * @param x The x coord of the up-left corner of the bounding box for the circle
      * @param y The y coord of the up-left corner of the bounding box for the circle
      */
-    private void drawCircle(double x, double y) {
-        GOval circle = new GOval(x, y, CIRCLE_DIAMETER, CIRCLE_DIAMETER);
+    private void drawCircle(double x, double y, double width, double height) {
+        GOval circle = new GOval(x, y, width, height);
         circle.setFilled(true);
         circle.setColor(Color.BLACK);
         add(circle);
@@ -54,15 +65,15 @@ public class Assignment2Part2 extends WindowProgram {
     /**
      * Draws a rectangle
      *
-     * @param x The x coord of the up-left corner of the rectangle
-     * @param y The y coord of the up-left corner of the rectangle
-     * @param width The rectangle width as double
+     * @param x      The x coord of the up-left corner of the rectangle
+     * @param y      The y coord of the up-left corner of the rectangle
+     * @param width  The rectangle width as double
      * @param height The rectangle height as double
      */
     private void drawRect(double x, double y, double width, double height) {
         GRect rect = new GRect(x, y, width, height);
         rect.setFilled(true);
-        rect.setColor(Color.WHITE);
+        rect.setColor(getBackground());
         add(rect);
     }
 }
