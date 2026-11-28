@@ -13,69 +13,69 @@ public class Assignment2Part3 extends WindowProgram {
      * Constant controlling the X relative position of the
      * first toe to the upper-left corner of the pawprint.
      */
-    static final double FIRST_TOE_OFFSET_X = 0;
+    private static final double FIRST_TOE_OFFSET_X = 0;
 
     /**
      * Constant controlling the Y relative position of the
      * first toe to the upper-left corner of the pawprint.
      */
-    static final double FIRST_TOE_OFFSET_Y = 20;
+    private static final double FIRST_TOE_OFFSET_Y = 20;
 
     /**
      * Constant controlling the X relative position of the
      * second toe to the upper-left corner of the pawprint.
      */
-    static final double SECOND_TOE_OFFSET_X = 30;
+    private static final double SECOND_TOE_OFFSET_X = 30;
 
     /**
      * Constant controlling the Y relative position of the
      * second toe to the upper-left corner of the pawprint.
      */
-    static final double SECOND_TOE_OFFSET_Y = 0;
+    private static final double SECOND_TOE_OFFSET_Y = 0;
 
     /**
      * Constant controlling the X relative position of the
      * third toe to the upper-left corner of the pawprint.
      */
-    static final double THIRD_TOE_OFFSET_X = 60;
+    private static final double THIRD_TOE_OFFSET_X = 60;
 
     /**
      * Constant controlling the Y relative position of the
      * third toe to the upper-left corner of the pawprint.
      */
-    static final double THIRD_TOE_OFFSET_Y = 20;
+    private static final double THIRD_TOE_OFFSET_Y = 20;
 
     /**
      * The X pos of the heel relative to the upper-left
      * corner of the pawprint.
      */
-    static final double HEEL_OFFSET_X = 20;
+    private static final double HEEL_OFFSET_X = 20;
 
     /**
      * The Y pos of the heel relative to the upper-left
      * corner of the pawprint.
      */
-    static final double HEEL_OFFSET_Y = 40;
+    private static final double HEEL_OFFSET_Y = 40;
 
     /**
      * Toe width
      */
-    static final double TOE_WIDTH = 20;
+    private static final double TOE_WIDTH = 20;
 
     /**
      * Toe height
      */
-    static final double TOE_HEIGHT = 30;
+    private static final double TOE_HEIGHT = 30;
 
     /**
      * The heel width.
      */
-    static final double HEEL_WIDTH = 40;
+    private static final double HEEL_WIDTH = 40;
 
     /**
      * The heel height.
      */
-    static final double HEEL_HEIGHT = 60;
+    private static final double HEEL_HEIGHT = 60;
 
     /**
      * Toe positions relative to the upper-left corner of the pawprint
