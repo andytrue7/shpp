@@ -58,23 +58,23 @@ public class Assignment2Part6 extends WindowProgram {
                 SEGMENT_OFFSET_X,
                 SEGMENT_OFFSET_Y,
                 SEGMENT_DIAMETER,
+                NUM_SEGMENTS,
                 SEGMENT_FILL_COLOR,
-                SEGMENT_BORDER_COLOR,
-                NUM_SEGMENTS
+                SEGMENT_BORDER_COLOR
         );
     }
 
     /**
      * Draws a Caterpillar
      *
-     * @param posX        The initial x coord of the oval to start drawing from
-     * @param posY        The initial y coord of the oval to start drawing from
-     * @param offsetX     The x coord the oval should be moved from the previous one
-     * @param offsetY     The y coord the oval should be moved from the previous one
-     * @param diameter    The oval diameter
-     * @param fillColor   The fill color
-     * @param borderColor The border color
-     * @param segmentCount    The number of ovals the Caterpillar consists of
+     * @param posX         The initial x coord of the oval to start drawing from
+     * @param posY         The initial y coord of the oval to start drawing from
+     * @param offsetX      The x coord the oval should be moved from the previous one
+     * @param offsetY      The y coord the oval should be moved from the previous one
+     * @param diameter     The oval diameter
+     * @param segmentCount The number of ovals the Caterpillar consists of
+     * @param fillColor    The fill color
+     * @param borderColor  The border color
      */
     private void drawCaterpillar(
             double posX,
@@ -82,9 +82,9 @@ public class Assignment2Part6 extends WindowProgram {
             double offsetX,
             double offsetY,
             double diameter,
+            int segmentCount,
             Color fillColor,
-            Color borderColor,
-            int segmentCount
+            Color borderColor
     ) {
         for (int i = 0; i < segmentCount; i++) {
             boolean isRaised = i % 2 != 0;
