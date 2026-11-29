@@ -10,6 +10,22 @@ import java.awt.*;
  */
 public class Assignment2Part3 extends WindowProgram {
     /**
+     * The default width of the window. This constant will tell Java to
+     * create a window whose size is *approximately* given by this dimension. You should
+     * not directly use these constants in your program; instead, use getWidth(),
+     * which return the *exact* width of the window.
+     */
+    public static final int APPLICATION_WIDTH = 270;
+
+    /**
+     * The default height of the window. These constants will tell Java to
+     * create a window whose size is *approximately* given by this dimension. You should
+     * not directly use these constants in your program; instead, use
+     * getHeight(), which return the *exact* height of the window.
+     */
+    public static final int APPLICATION_HEIGHT = 220;
+
+    /**
      * Constant controlling the X relative position of the
      * first toe to the upper-left corner of the pawprint.
      */
@@ -85,22 +101,6 @@ public class Assignment2Part3 extends WindowProgram {
             new Toe(SECOND_TOE_OFFSET_X, SECOND_TOE_OFFSET_Y),
             new Toe(THIRD_TOE_OFFSET_X, THIRD_TOE_OFFSET_Y),
     };
-
-    /**
-     * The default width of the window. This constant will tell Java to
-     * create a window whose size is *approximately* given by this dimension. You should
-     * not directly use these constants in your program; instead, use getWidth(),
-     * which return the *exact* width of the window.
-     */
-    public static final int APPLICATION_WIDTH = 270;
-
-    /**
-     * The default height of the window. These constants will tell Java to
-     * create a window whose size is *approximately* given by this dimension. You should
-     * not directly use these constants in your program; instead, use
-     * getHeight(), which return the *exact* height of the window.
-     */
-    public static final int APPLICATION_HEIGHT = 220;
 
     @Override
     public void run() {

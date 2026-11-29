@@ -1,18 +1,41 @@
 package com.shpp.p2p.cs.atrubchanynov.assignment2;
 
 import com.shpp.cs.a.console.TextProgram;
+
 import java.util.Locale;
 
 /**
  * Contains methods to find square roots in a square equation based on the input values
  */
 public class Assignment2Part1 extends TextProgram {
+    /**
+     * The number of coefficients required to get from the user input
+     */
     private static final int NUM_OF_COEFFICIENTS = 3;
+
+    /**
+     * The console input template as a hint for the user
+     */
     private static final String INPUT_DATA_TEMPLATE = "Please enter %s: ";
+
+    /**
+     * The console output template used in case of two roots found
+     */
     private static final String TWO_ROOTS_TEMPLATE = "There are two roots: %.1f and %.1f";
+
+    /**
+     * The console output template used in case of one root found
+     */
     private static final String ONE_ROOT_TEMPLATE = "There is one root: %.1f";
+
+    /**
+     * The console output template used in case of no roots found
+     */
     private static final String ZERO_ROOT_TEMPLATE = "There are no real roots";
 
+    /**
+     * The coefficients names as a part of console input template
+     */
     private static final String[] coefficientsNames = {"a", "b", "c"};
 
     @Override
@@ -28,7 +51,7 @@ public class Assignment2Part1 extends TextProgram {
     /**
      * Prints found roots to the console.
      *
-     * @param roots roots to print passed as an array of doubles
+     * @param roots found roots
      */
     private void printRoots(double[] roots) {
         switch (roots.length) {
@@ -44,8 +67,9 @@ public class Assignment2Part1 extends TextProgram {
     }
 
     /**
-     *  Requests coefficients from a user input
-     * @return coefficients as an array of doubles
+     * Requests coefficients from a user input
+     *
+     * @return coefficients from the user input as an array of doubles
      */
     private double[] getCoefficientsFromInput() {
         double[] coefficients = new double[NUM_OF_COEFFICIENTS];
@@ -74,6 +98,7 @@ public class Assignment2Part1 extends TextProgram {
      * Finds square roots of an equation based on coefficients and discriminant.
      *
      * @param coefficients user-input coefficients collected as an array of doubles
+     * @return The array containing roots. If no roots found it returns an empty array
      */
     private double[] findSquareRoots(double[] coefficients) {
         double a = coefficients[0];

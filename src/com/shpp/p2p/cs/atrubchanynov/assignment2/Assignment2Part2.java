@@ -32,16 +32,27 @@ public class Assignment2Part2 extends WindowProgram {
      */
     private static final double CIRCLE_DIAMETER_RATIO = 0.3;
 
+    /**
+     * The number of rows to display circles
+     */
+    private static final int NUM_ROWS = 2;
+
+    /**
+     * The number of cols to display circles
+     */
+    private static final int NUM_COLS = 2;
+
     @Override
     public void run() {
         double diameter = Math.min(getWidth(), getHeight()) * CIRCLE_DIAMETER_RATIO;
         double radius = diameter / 2;
 
 
-        for (int row = 0; row < 2; row++) {
-            for (int col = 0; col < 2; col++) {
+        for (int row = 0; row < NUM_ROWS; row++) {
+            for (int col = 0; col < NUM_COLS; col++) {
                 double posX = col == 0 ? 0 : getWidth() - diameter;
                 double posY = row == 0 ? 0 : getHeight() - diameter;
+
                 drawCircle(posX, posY, diameter, diameter);
             }
         }
