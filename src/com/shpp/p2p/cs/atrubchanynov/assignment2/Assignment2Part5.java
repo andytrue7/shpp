@@ -94,6 +94,14 @@ public class Assignment2Part5 extends WindowProgram {
         add(rect);
     }
 
+    /**
+     * Calculates the grid width and height
+     *
+     * @param count      The count of cols or rows which cals width or height respectively
+     * @param boxSize    The box size
+     * @param boxSpacing The gap between neighboring boxes, horizontally and vertically
+     * @return The grid width or height counting count of cols or rows, box size and box spacing
+     */
     private double gridLength(int count, double boxSize, double boxSpacing) {
         return count * boxSize + (count - 1) * boxSpacing;
     }
