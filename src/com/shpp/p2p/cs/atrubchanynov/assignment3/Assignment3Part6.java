@@ -53,11 +53,18 @@ public class Assignment3Part6 extends WindowProgram {
      */
     private static final int FRAMES_PER_COLOR = 10;
 
+    /**
+     * The message template used for showing the animation duration time
+     */
+    private static final String ANIMATION_DURATION_MESSAGE_TEMPLATE = "Animation duration time: %d";
+
     @Override
     public void run() {
         Color[] colors = new Color[]{Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE, Color.PINK};
 
         ArrayList<GOval> circles = createCircles(NUM_ROWS, NUM_COLS, DIAMETER);
+
+        long startTime = System.currentTimeMillis();
 
         for (int i = 0; i < TOTAL_FRAMES; i++) {
             for (GOval circle : circles) {
@@ -68,8 +75,16 @@ public class Assignment3Part6 extends WindowProgram {
                         END_DIAMETER
                 );
             }
-            pause(PAUSE_TIME);
+
+            double deadline = startTime + (i + 1) * PAUSE_TIME;
+            double timeLeft = deadline - System.currentTimeMillis();
+
+            if (timeLeft > 0) {
+                pause(timeLeft);
+            }
         }
+
+        println(String.format(ANIMATION_DURATION_MESSAGE_TEMPLATE, System.currentTimeMillis() - startTime));
     }
 
     /**
