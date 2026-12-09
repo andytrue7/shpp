@@ -2,63 +2,89 @@ package com.shpp.p2p.cs.atrubchanynov.assignment3;
 
 import com.shpp.cs.a.console.TextProgram;
 
+import java.util.InputMismatchException;
+
 /**
- * Contains constants and methods used to find a one from a provided number
+ * Prints the Collatz sequence for a number entered by the user until it reaches 1
  */
 public class Assignment3Part2 extends TextProgram {
 
     /**
-     * The prompt message asking a user for the action
+     * The prompt message asking a user for a number
      */
     private static final String INPUT_PROMPT = "Enter a number: ";
 
     /**
-     * The message used for the validation purposes.
+     * Shown when the input is not an integer
      */
-    private static final String INVALID_INPUT_MESSAGE = "Invalid input!";
+    private static final String NOT_A_NUMBER_MESSAGE = "Invalid input!";
 
     /**
-     * The message used for the validation purposes.
+     * Shown when the input is zero or negative"
      */
-    private static final String POSITIVE_NUMBER_MESSAGE = "Number must be positive!";
+    private static final String NOT_POSITIVE_MESSAGE = "Number must be positive!";
 
     /**
-     * The message stands for the program completion.
+     * Shown when the sequence has reached 1
      */
     private static final String PROGRAM_COMPLETED_MESSAGE = "Completed.";
 
+    /**
+     * Used to print a step when the current number is even
+     */
+    private static final String EVEN_NUMBER_TEMPLATE = "%d is even so I take half: %d";
+
+    /**
+     * Used to print a step when the current number is odd
+     */
+    private static final String ODD_NUMBER_TEMPLATE = "%d is odd so I make 3n + 1: %d";
+
     @Override
     public void run() {
-        int inputNumber = getInputNumber();
+        int startNumber = readPositiveInt();
 
-        findOneFromNumber(inputNumber);
+        printCollatzSequence(startNumber);
 
         println(PROGRAM_COMPLETED_MESSAGE);
     }
 
     /**
-     * Finds a one from a provided number as a result of arithmetic operations like dividing by 2 if the number is even
-     * and multiplying by 3 plus 1 if the number is odd
+     * Prints each step of the Collatz sequence, starting from startNumber, until it reaches 1
      *
-     * @param inputNumber has to be a positive integer
+     * @param startNumber the number to start a sequence from
      */
-    private void findOneFromNumber(int inputNumber) {
-        if (!isNumberPositive(inputNumber)) {
-            return;
+    private void printCollatzSequence(int startNumber) {
+        long current = startNumber;
+
+        while (current != 1) {
+            long next = nextCollatzValue(current);
+            printStep(current, next);
+            current = next;
         }
+    }
 
-        long res = inputNumber;
+    /**
+     * Prints the current step of the sequence
+     *
+     * @param current the number calculated at the current step
+     * @param next    the number to be calculated next
+     */
+    private void printStep(long current, long next) {
+        String template = isEven(current) ? EVEN_NUMBER_TEMPLATE : ODD_NUMBER_TEMPLATE;
+        println(String.format(template, current, next));
+    }
 
-        while (res != 1) {
-            if (res % 2 == 0) {
-                println(String.format("%d is even so I take half: %d", res, divideByTwo(res)));
-                res = divideByTwo(res);
 
-            } else {
-                println(String.format("%d is odd so I make 3n + 1: %d", res, multiplyByThreePlusOne(res)));
-                res = multiplyByThreePlusOne(res);
-            }
-        }
+    /**
+     * Calculates the next value of the Collatz sequence:
+     * half of the number if it is even, otherwise three times the number plus one.
+     * Uses long so that 3n + 1 doesn't overflow even when the sequence starts from Integer.MAX_VALUE
+     *
+     * @param number the current value of the sequence
+     * @return the next value of the sequence
+     */
+    private long nextCollatzValue(long number) {
+        return isEven(number) ? number / 2 : number * 3 + 1;
     }
 
     /**
@@ -67,61 +93,42 @@ public class Assignment3Part2 extends TextProgram {
      *
      * @return input value as integer
      */
-    private int getInputNumber() {
-        int inputNumber;
-
+    private int readPositiveInt() {
         while (true) {
             print(INPUT_PROMPT);
 
             try {
-                inputNumber = readInt();
+                int value = readInt();
 
-                if (!isNumberPositive(inputNumber)) {
-                    continue;
+                if (isPositive(value)) {
+                    return value;
                 }
 
-                break;
-            } catch (Exception ignored) {
-                println(INVALID_INPUT_MESSAGE);
+                println(NOT_POSITIVE_MESSAGE);
+            } catch (InputMismatchException ignored) {
+                println(NOT_A_NUMBER_MESSAGE);
                 readLine();
             }
         }
-        return inputNumber;
     }
 
     /**
-     * The helper method used for validation purposes.
-     * Checks if a number is positive.
+     * Checks whether a number is greater than zero
      *
-     * @param number
-     * @return boolean as a result of checking on if a number is positive
+     * @param number the number to validate
+     * @return true if the number is positive
      */
-    private boolean isNumberPositive(long number) {
-        if (number < 1) {
-            println(POSITIVE_NUMBER_MESSAGE);
-            return false;
-        }
-
-        return true;
+    private boolean isPositive(long number) {
+        return number > 0;
     }
 
     /**
-     * The helper method to keep a repeated operation in a single place
+     * Defines whether the number is even
      *
-     * @param number to perform an operation over it
-     * @return the result of the operation of diving number by 2
+     * @param number to check whether it is even
+     * @return a boolean value
      */
-    private long divideByTwo(long number) {
-        return number / 2;
-    }
-
-    /**
-     * Helper method to keep a repeated operation in a single place
-     *
-     * @param number to perform an operation over it
-     * @return the result of the operation of multiplipling the number by 3 and adding 1
-     */
-    private long multiplyByThreePlusOne(long number) {
-        return number * 3 + 1;
+    private boolean isEven(long number) {
+        return number % 2 == 0;
     }
 }
