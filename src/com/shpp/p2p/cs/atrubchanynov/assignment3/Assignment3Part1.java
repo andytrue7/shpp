@@ -2,68 +2,70 @@ package com.shpp.p2p.cs.atrubchanynov.assignment3;
 
 import com.shpp.cs.a.console.TextProgram;
 
+import java.util.InputMismatchException;
+
 /**
- * Contains constans and methods to track the recommended training effort and print the summary
+ * Contains constants and methods to track the recommended training effort and print the summary
  */
 public class Assignment3Part1 extends TextProgram {
 
     /**
      * The question to answer during the poll
      */
-    private static final String PROMPT_TEMPLATE = "How many minutes did you do on day %d? ";
+    private static final String MINUTES_PROMPT_TEMPLATE = "How many minutes did you do on day %d? ";
 
     /**
      * The title of the message about the training result for the cardio health
      */
-    private static final String CARDIO_TRAINING_TITLE = "Cardiovascular health:";
+    private static final String CARDIO_TITLE = "Cardiovascular health:";
 
     /**
-     * The text which is used as a part of the message template to show as a training summary
+     * The text which is used as a part of the message about the training result
      */
-    private static final String CARDIO_TRAINING_TEXT = "for cardiovascular health.";
+    private static final String CARDIO_PURPOSE_TEXT = "for cardiovascular health.";
 
     /**
      * The title of the message about the training result for the blood pressure health
      */
-    private static final String BLOOD_PRESSURE_TRAINING_TITLE = "Blood pressure:";
+    private static final String BLOOD_PRESSURE_TITLE = "Blood pressure:";
 
     /**
-     * The text which is used as a part of the message template to show as a training summary
+     * The text which is used as a part of the message about the training result
      */
-    private static final String BLOOD_PRESSURE_TRAINING_TEXT = "to keep a low blood pressure.";
+    private static final String BLOOD_PRESSURE_PURPOSE_TEXT = "to keep a low blood pressure.";
 
     /**
-     * The template for the congratulation message to show
+     * The template for the congratulation message
      */
     private static final String SUCCESSFUL_TRAINING_RESULT_TEMPLATE = " Great job! You've done enough exercise %s";
 
     /**
-     * The template for the message to show the recommendations to achieve needed results
+     * The template for the recommendations message
      */
-    private static final String FAILED_TRAINING_RESULT_TEMPLATE = " You needed to train hard for at least %d more day(s) a week!";
+    private static final String NOT_ENOUGH_DAYS_TEMPLATE = " You needed to train hard for at least %d more day(s) a week!";
 
     /**
-     * The recommended time in days to train for the good cardio health
+     * The recommended number of days to train for the good cardio health
      */
-    private static final int CARDIO_TRAINING_DAYS_THRESHOLD = 5;
+    private static final int CARDIO_MIN_DAYS = 5;
 
     /**
-     * The recommended time in minutes to train for the good cardio health
+     * The recommended number of minutes to train for the good cardio health
      */
-    private static final double CARDIO_TRAINING_MINUTES_TRESHOLD = 30;
+    private static final double CARDIO_MIN_MINUTES = 30;
 
     /**
-     * The recommended time in days to train for the healthy blood pressure
+     * The recommended number of days to train for the healthy blood pressure
      */
-    private static final int BLOOD_PRESSURE_TRAINING_DAYS_THRESHOLD = 3;
+    private static final int BLOOD_PRESSURE_MIN_DAYS = 3;
 
     /**
-     * The recommended time in minutes to train for the healthy blood pressure
+     * The recommended number of minutes to train for the healthy blood pressure
      */
-    private static final double BLOOD_PRESSURE_TRAINING_MINUTES_TRESHOLD = 40;
+    private static final double BLOOD_PRESSURE_MIN_MINUTES = 40;
 
     /**
-     * Used for the input validation purpose to show the invalid input
+     * Message shown when the entered number of minutes is invalid
      */
     private static final String INVALID_INPUT_ERROR_MESSAGE = "Invalid input! Try again.";
 
@@ -79,148 +81,130 @@ public class Assignment3Part1 extends TextProgram {
 
     @Override
     public void run() {
-        TrainingResult result = getTrainingResult();
+        double[] weeklyMinutes = readWeeklyMinutes();
 
-        TrainingSummary[] trainingSummaries = {
-                new TrainingSummary(
-                        result.cardioDays,
-                        CARDIO_TRAINING_DAYS_THRESHOLD,
-                        CARDIO_TRAINING_TITLE,
-                        String.format(SUCCESSFUL_TRAINING_RESULT_TEMPLATE, CARDIO_TRAINING_TEXT),
-                        String.format(FAILED_TRAINING_RESULT_TEMPLATE, CARDIO_TRAINING_DAYS_THRESHOLD - result.cardioDays)
-                ),
-                new TrainingSummary(
-                        result.bloodPressureDays,
-                        BLOOD_PRESSURE_TRAINING_DAYS_THRESHOLD,
-                        BLOOD_PRESSURE_TRAINING_TITLE,
-                        String.format(SUCCESSFUL_TRAINING_RESULT_TEMPLATE, BLOOD_PRESSURE_TRAINING_TEXT),
-                        String.format(FAILED_TRAINING_RESULT_TEMPLATE, BLOOD_PRESSURE_TRAINING_DAYS_THRESHOLD - result.bloodPressureDays)
-                )
-        };
-
-        printSummary(trainingSummaries);
+        for (HealthGoal goal : createHealthGoals()) {
+            int missingDays = goal.minDays() - countDaysWithAtLeast(weeklyMinutes, goal.minMinutes());
+            printGoalResult(goal.title(), goal.purpose(), missingDays);
+        }
     }
 
     /**
-     * Contains logic for polling a user about training time they spent during a period of time
-     * and tracks number of days which a user managed to reach a recommended treshold
+     * Creates health goals
      *
-     * @return a record with the number of days over threshold for a specific area of health
+     * @return the array of health goals
      */
-    private TrainingResult getTrainingResult() {
-        int dayNumber = 1;
-        int cardioDays = 0;
-        int bloodPressureDays = 0;
+    private HealthGoal[] createHealthGoals() {
+        return new HealthGoal[]{
+                new HealthGoal(
+                        CARDIO_TITLE,
+                        CARDIO_PURPOSE_TEXT,
+                        CARDIO_MIN_MINUTES,
+                        CARDIO_MIN_DAYS),
+                new HealthGoal(
+                        BLOOD_PRESSURE_TITLE,
+                        BLOOD_PRESSURE_PURPOSE_TEXT,
+                        BLOOD_PRESSURE_MIN_MINUTES,
+                        BLOOD_PRESSURE_MIN_DAYS)
+        };
+    }
 
-        while (dayNumber <= NUMBER_OF_DAYS_TO_POLL) {
-            print(String.format(PROMPT_TEMPLATE, dayNumber));
+    /**
+     * Polls a user about training time they spent during a week
+     *
+     * @return an array of the number of minutes
+     */
+    private double[] readWeeklyMinutes() {
+        double[] weeklyMinutes = new double[NUMBER_OF_DAYS_TO_POLL];
 
+        for (int day = 0; day < weeklyMinutes.length; day++) {
+            weeklyMinutes[day] = readMinutes(day + 1);
+        }
+
+        return weeklyMinutes;
+    }
+
+    /**
+     * Reads number of minutes a user trained for the certain day
+     *
+     * @param dayNumber The number of day of the week
+     * @return minutes a user trained
+     */
+    private double readMinutes(int dayNumber) {
+        while (true) {
             try {
-                double trainingMinutes = readDouble();
+                double minutes = readDouble(String.format(MINUTES_PROMPT_TEMPLATE, dayNumber));
 
-                if (!isInputValid(trainingMinutes)) {
-                    println(INVALID_INPUT_ERROR_MESSAGE);
-                    continue;
+                if (isValidMinutes(minutes)) {
+                    return minutes;
                 }
 
-                if (trainingMinutes >= CARDIO_TRAINING_MINUTES_TRESHOLD) {
-                    cardioDays++;
-                }
-
-                if (trainingMinutes >= BLOOD_PRESSURE_TRAINING_MINUTES_TRESHOLD) {
-                    bloodPressureDays++;
-                }
-
-                dayNumber++;
-            } catch (Exception ignored) {
+                println(INVALID_INPUT_ERROR_MESSAGE);
+            } catch (InputMismatchException ignored) {
                 println(INVALID_INPUT_ERROR_MESSAGE);
                 readLine();
             }
         }
-
-        return new TrainingResult(cardioDays, bloodPressureDays);
     }
 
     /**
-     * Collects the trainings days over a treshold
+     * Counts the days a user trained at least the recommended number of minutes
      *
-     * @param cardioDays        number of days reached a cardio treshold
-     * @param bloodPressureDays number of days reached a blood pressure treshold
+     * @param weeklyMinutes an array of minutes a user trained during the week
+     * @param minMinutes    the recommended number of minutes to train
+     * @return the number of days a user trained at least the recommended number of minutes
      */
-    private record TrainingResult(int cardioDays, int bloodPressureDays) {
-    }
-
-    /**
-     * Collects the summary to print to the console
-     *
-     * @param trainingDays                number of days a user trained over a needed training treshold
-     * @param trainingDaysTreshold        number of days which is recommended to train to stay healthy
-     * @param title                       name of activity a user reached success or fail
-     * @param successfulResultDescription text to show in case of the success training result for the specific activity
-     * @param failedResultDescription     text to show in case of the fail result
-     */
-    private record TrainingSummary(
-            int trainingDays,
-            int trainingDaysTreshold,
-            String title,
-            String successfulResultDescription,
-            String failedResultDescription
-    ) {
-    }
-
-    /**
-     * Prints training results summary
-     *
-     * @param trainings a collection of activites a user reached results
-     */
-    private void printSummary(TrainingSummary[] trainings) {
-        for (TrainingSummary training : trainings) {
-            printSummarySection(
-                    training.trainingDays,
-                    training.trainingDaysTreshold,
-                    training.title,
-                    training.successfulResultDescription,
-                    training.failedResultDescription
-            );
+    private int countDaysWithAtLeast(double[] weeklyMinutes, double minMinutes) {
+        int count = 0;
+        for (double minutes : weeklyMinutes) {
+            if (minutes >= minMinutes) {
+                count++;
+            }
         }
+
+        return count;
     }
 
     /**
-     * Prints training summary section to the console
+     * Prints the congratulation message and the recommendations whether a user reached the goal
      *
-     * @param trainingDays                 number of days a user trained over a needed training treshold
-     * @param trainingDaysTreshold         number of days which is recommended to train to stay healthy
-     * @param trainingTitle                name of activity a user reached success or fail
-     * @param successfulTrainingResultText text to show in case of the success training result for the specific activity
-     * @param failedTrainingResultText     text to show in case of the fail result
+     * @param title       the name of the health goal
+     * @param purpose     the area of health a user trained for
+     * @param missingDays the number of days a user needed to train to achieve the goal
      */
-    private void printSummarySection(
-            int trainingDays,
-            int trainingDaysTreshold,
-            String trainingTitle,
-            String successfulTrainingResultText,
-            String failedTrainingResultText
-    ) {
-        println(trainingTitle);
+    private void printGoalResult(String title, String purpose, int missingDays) {
+        println(title);
 
-        if (trainingDays >= trainingDaysTreshold) {
-            println(successfulTrainingResultText);
+        if (missingDays <= 0) {
+            println(String.format(SUCCESSFUL_TRAINING_RESULT_TEMPLATE, purpose));
         } else {
-            println(failedTrainingResultText);
+            println(String.format(NOT_ENOUGH_DAYS_TEMPLATE, missingDays));
         }
     }
 
     /**
-     * Validates input from a user
+     * Validates the number of minutes input from a user
      *
-     * @param input data to validate
+     * @param minutes data to validate
      * @return true if input is valid otherwise returns false
      */
-    private boolean isInputValid(double input) {
-        if (Double.isNaN(input) || Double.isInfinite(input)) {
-            return false;
-        }
+    private boolean isValidMinutes(double minutes) {
+        return minutes >= 0 && minutes <= MINUTES_IN_DAY;
+    }
 
-        return !(input < 0) && !(input >= MINUTES_IN_DAY);
+    /**
+     * Recommended weekly training effort for one area of health
+     *
+     * @param title      the name of the health goal
+     * @param purpose    the area of health a user trained for
+     * @param minMinutes the recommended number of minutes to train
+     * @param minDays    the recommended number of days to train
+     */
+    private record HealthGoal(
+            String title,
+            String purpose,
+            double minMinutes,
+            int minDays
+    ) {
     }
 }
