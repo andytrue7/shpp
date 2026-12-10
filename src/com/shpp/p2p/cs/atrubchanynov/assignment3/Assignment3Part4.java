@@ -75,7 +75,7 @@ public class Assignment3Part4 extends WindowProgram {
     /**
      * Calculates the largest brick size that keeps the pyramid within the allowed share of the window
      *
-     * @param heightToWidthRatio         brick height divided by brick width
+     * @param heightToWidthRatio brick height divided by brick width
      * @param pyramidWidthRatio  maximum share of the window width the pyramid may occupy
      * @param pyramidHeightRatio maximum share of the window height the pyramid may occupy
      * @param bricksInBase       the number of bricks in the pyramid base
