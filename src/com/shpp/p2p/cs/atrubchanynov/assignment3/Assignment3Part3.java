@@ -2,6 +2,9 @@ package com.shpp.p2p.cs.atrubchanynov.assignment3;
 
 import com.shpp.cs.a.console.TextProgram;
 
+import java.util.InputMismatchException;
+import java.util.function.Function;
+
 /**
  * Contains the method to find the result of raising a number to a power
  */
@@ -10,97 +13,102 @@ public class Assignment3Part3 extends TextProgram {
     /**
      * Used to show the program result.
      */
-    public static final String PROGRAM_RESULT_MESSAGE = "The result is ";
+    private static final String RESULT_MESSAGE = "The result is ";
 
     /**
      * Asks a user for entering the base number
      */
-    public static final String BASE_NUMBER_PROMPT = "Enter the base number: ";
+    private static final String BASE_NUMBER_PROMPT = "Enter the base number: ";
 
     /**
      * Asks a user for entering the exponent number
      */
-    public static final String EXPONENT_NUMBER_PROMPT = "Enter the exponent number: ";
+    private static final String EXPONENT_NUMBER_PROMPT = "Enter the exponent number: ";
 
     /**
      * Shows when a user entered the invalid number
      */
-    public static final String INVALID_INPUT_MESSAGE = "Invalid input!";
+    private static final String INVALID_INPUT_MESSAGE = "Invalid input!";
 
     @Override
     public void run() {
-        UserInput input = getUserInput();
+        PowerOperands input = getUserInput();
 
-        double res = raiseToPower(input.base(), input.exponent());
+        double result = power(input.base(), input.exponent());
 
-        println(PROGRAM_RESULT_MESSAGE + res);
+        println(RESULT_MESSAGE + result);
     }
 
     /**
      * Requests base and exponent numbers from a user.
-     * Entering extra large base or exponent will cause unusual behavior.
+     * It loops until the input is valid.
      *
      * @return the record with base and exponent
      */
-    private UserInput getUserInput() {
-        int exponent;
-        double base;
+    private PowerOperands getUserInput() {
+        double base = readNumber(BASE_NUMBER_PROMPT, this::readDouble);
+        int exponent = readNumber(EXPONENT_NUMBER_PROMPT, this::readInt);
 
+        return new PowerOperands(base, exponent);
+    }
+
+    /**
+     * The generic helper method reads a number
+     *
+     * @param prompt asks a user to enter a number
+     * @param reader reads the number of the certain type
+     * @param <T>    the generic parameter covers the return type as extended from Number
+     * @return the requested number
+     */
+    private <T> T readNumber(String prompt, Function<String, T> reader) {
         while (true) {
             try {
-                print(BASE_NUMBER_PROMPT);
-                base = readDouble();
-
-                print(EXPONENT_NUMBER_PROMPT);
-                exponent = readInt();
-
-                break;
-            } catch (Exception ignored) {
+                return reader.apply(prompt);
+            } catch (InputMismatchException ignored) {
                 println(INVALID_INPUT_MESSAGE);
                 readLine();
             }
         }
-        return new UserInput(base, exponent);
     }
 
     /**
-     * Collects user input
+     * Calculates the result of raising a number to a power.
+     * The method can accept negative base and negative exponent. In case of negative exponent: a^-n == (1/a)^n
+     * Zero raised to a negative power returns Infinity.
+     * The exponent has a long type which protects from the MIN_VALUE overflow.
+     * base = 1 / base only happens at the top level, the recursive calls always get a non-negative exponent.
+     * The algorithm is exponentiation by squaring (O(log n))
      *
-     * @param base     the number to raise to a pawer
-     * @param exponent the power for raising a number
-     */
-    private record UserInput(double base, int exponent) {
-    }
-
-    /**
-     * Finds the result of raising a number to a power.
-     * The method accepts negative base and negative exponent.
-     * In case of negative base the method calculates the follow way: (-2)^2 = 4.
-     *
-     * @param base     the number to raise to a pawer
+     * @param base     the number to raise to a power
      * @param exponent the power for raising a number
      * @return the result of raising a base to an exponent
      */
-    private double raiseToPower(double base, int exponent) {
+    private double power(double base, long exponent) {
         if (exponent == 0) {
             return 1;
         }
 
-        if (base == 0) {
-            return 0;
-        }
+        long positiveExponent = Math.abs(exponent);
 
         if (exponent < 0) {
-            exponent = -exponent;
             base = 1 / base;
         }
 
-        double res = 1;
+        double half = power(base, positiveExponent / 2);
 
-        for (int i = 1; i <= exponent; i++) {
-            res *= base;
+        if (positiveExponent % 2 == 0) {
+            return half * half;
         }
 
-        return res;
+        return half * half * base;
+    }
+
+    /**
+     * Holds the base and exponent entered by the user.
+     *
+     * @param base     the number to raise to a power
+     * @param exponent the power for raising a number
+     */
+    private record PowerOperands(double base, int exponent) {
     }
 }

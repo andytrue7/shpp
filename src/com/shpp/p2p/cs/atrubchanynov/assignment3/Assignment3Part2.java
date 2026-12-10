@@ -90,15 +90,14 @@ public class Assignment3Part2 extends TextProgram {
     /**
      * Requests a positive integer value.
      * The program doesn't accept numbers that exceed the max value supported by the integer type.
+     * It loops until the input is valid.
      *
      * @return input value as integer
      */
     private int readPositiveInt() {
         while (true) {
-            print(INPUT_PROMPT);
-
             try {
-                int value = readInt();
+                int value = readInt(INPUT_PROMPT);
 
                 if (isPositive(value)) {
                     return value;

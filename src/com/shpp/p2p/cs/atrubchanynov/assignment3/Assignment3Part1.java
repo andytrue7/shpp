@@ -125,7 +125,8 @@ public class Assignment3Part1 extends TextProgram {
     }
 
     /**
-     * Reads number of minutes a user trained for the certain day
+     * Reads number of minutes a user trained for the certain day.
+     * It loops until the input is valid.
      *
      * @param dayNumber The number of day of the week
      * @return minutes a user trained
