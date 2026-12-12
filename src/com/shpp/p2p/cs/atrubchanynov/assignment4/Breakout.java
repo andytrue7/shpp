@@ -6,6 +6,7 @@ import acm.graphics.GRect;
 import acm.util.RandomGenerator;
 import com.shpp.cs.a.graphics.WindowProgram;
 
+import java.awt.*;
 import java.awt.event.MouseEvent;
 
 
@@ -73,10 +74,21 @@ public class Breakout extends WindowProgram {
     /**
      *
      */
+    private static final Color[] brickColors = {Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN};
+
+    /**
+     *
+     */
     private GRect paddle;
 
+    /**
+     *
+     */
     private double vx;
 
+    /**
+     *
+     */
     private double vy = 3.0;
 
     @Override
@@ -89,7 +101,9 @@ public class Breakout extends WindowProgram {
         if (rgen.nextBoolean(0.5))
             vx = -vx;
 
-        GOval ball =  createBall();
+        GOval ball = createBall();
+
+        createBrickWall();
 
         while (true) {
             ball.move(vx, vy);
@@ -106,12 +120,19 @@ public class Breakout extends WindowProgram {
 
             if (collider == paddle) {
                 vy = -vy;
+            } else if (collider != null) {
+                remove(collider);
+                vy = -vy;
             }
 
             pause(10);
         }
     }
 
+    /**
+     *
+     * @param mouseEvent the event to be processed
+     */
     public void mouseMoved(MouseEvent mouseEvent) {
         double x = mouseEvent.getX() - paddle.getWidth() / 2;
 
@@ -120,6 +141,28 @@ public class Breakout extends WindowProgram {
         }
     }
 
+    /**
+     *
+     */
+    private void createBrickWall() {
+        double brickWidth = (double) (getWidth() - (NBRICKS_PER_ROW - 1) * BRICK_SEP) / NBRICKS_PER_ROW;
+        double x = (getWidth() - (NBRICKS_PER_ROW * brickWidth + (NBRICKS_PER_ROW - 1) * BRICK_SEP)) / 2;
+
+        for (int row = 0; row < NBRICK_ROWS; row++) {
+            for (int col = 0; col < NBRICKS_PER_ROW; col++) {
+                GRect brick = new GRect(x + (brickWidth + BRICK_SEP) * col, BRICK_Y_OFFSET + (BRICK_HEIGHT + BRICK_SEP) * row, brickWidth, BRICK_HEIGHT);
+                brick.setFilled(true);
+                brick.setColor(brickColors[row / 2]);
+                add(brick);
+            }
+        }
+    }
+
+    /**
+     *
+     * @param collisionBox
+     * @return
+     */
     private GObject getCollidingObject(GObject collisionBox) {
         GObject collidingObject;
 
@@ -139,14 +182,25 @@ public class Breakout extends WindowProgram {
         return null;
     }
 
+    /**
+     *
+     * @param x
+     * @param y
+     * @param paddleWidth
+     * @param paddleHeight
+     */
     private void createPaddle(int x, int y, int paddleWidth, int paddleHeight) {
         paddle = new GRect(x, y, paddleWidth, paddleHeight);
         paddle.setFilled(true);
         add(paddle);
     }
 
+    /**
+     *
+     * @return
+     */
     private GOval createBall() {
-        GOval ball = new GOval((getWidth() - 10) / 2.0, 0, 10, 10);
+        GOval ball = new GOval((getWidth() - 10) / 2.0, (getHeight() - 10) / 2.0, 10, 10);
         ball.setFilled(true);
         add(ball);
 
