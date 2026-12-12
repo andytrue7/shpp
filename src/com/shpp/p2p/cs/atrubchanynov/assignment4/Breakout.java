@@ -1,9 +1,12 @@
 package com.shpp.p2p.cs.atrubchanynov.assignment4;
 
+import acm.graphics.GOval;
 import acm.graphics.GRect;
+import acm.util.RandomGenerator;
 import com.shpp.cs.a.graphics.WindowProgram;
 
 import java.awt.event.MouseEvent;
+
 
 /**
  * Implement the game "Breakout"
@@ -69,12 +72,46 @@ public class Breakout extends WindowProgram {
     /**
      *
      */
-    private static GRect paddle;
+    private GRect paddle;
+
+    private double vx;
+
+    private double vy = 3.0;
 
     @Override
     public void run() {
-        createPaddle((getWidth() - PADDLE_WIDTH) / 2, getHeight() - PADDLE_HEIGHT * 5, PADDLE_WIDTH, PADDLE_HEIGHT);
         addMouseListeners();
+        createPaddle((getWidth() - PADDLE_WIDTH) / 2, getHeight() - PADDLE_HEIGHT * 5, PADDLE_WIDTH, PADDLE_HEIGHT);
+
+        RandomGenerator rgen = RandomGenerator.getInstance();
+        vx = rgen.nextDouble(1.0, 3.0);
+        if (rgen.nextBoolean(0.5))
+            vx = -vx;
+
+        GOval ball =  createBall();
+
+        while (true) {
+            ball.move(vx, vy);
+
+            if (ball.getX() <= 0 || ball.getX() + ball.getWidth() >= getWidth()) {
+                vx = -vx;
+            }
+
+            if (ball.getY() <= 0 || ball.getY() + ball.getHeight() >= getHeight()) {
+                vy = -vy;
+            }
+
+            pause(10);
+        }
+
+    }
+
+    public void mouseMoved(MouseEvent mouseEvent) {
+        double x = mouseEvent.getX() - paddle.getWidth() / 2;
+
+        if (x >= 0 && (mouseEvent.getX() + paddle.getWidth() / 2) <= getWidth()) {
+            paddle.setLocation(x, paddle.getY());
+        }
     }
 
     private void createPaddle(int x, int y, int paddleWidth, int paddleHeight) {
@@ -83,14 +120,11 @@ public class Breakout extends WindowProgram {
         add(paddle);
     }
 
-    public void mouseMoved(MouseEvent mouseEvent) {
-        double x = mouseEvent.getX() - paddle.getWidth() / 2;
-        println("MouseEvent getX:" + mouseEvent.getX());
-        println("X: " + x);
-        println("getWidth: " + getWidth());
+    private GOval createBall() {
+        GOval ball = new GOval((getWidth() - 10) / 2.0, 0, 10, 10);
+        ball.setFilled(true);
+        add(ball);
 
-        if (x >= 0 && (mouseEvent.getX() + paddle.getWidth() / 2) <= getWidth()) {
-            paddle.setLocation(x, paddle.getY());
-        }
+        return ball;
     }
 }
