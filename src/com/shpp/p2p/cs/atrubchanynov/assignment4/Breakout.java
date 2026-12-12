@@ -1,5 +1,6 @@
 package com.shpp.p2p.cs.atrubchanynov.assignment4;
 
+import acm.graphics.GObject;
 import acm.graphics.GOval;
 import acm.graphics.GRect;
 import acm.util.RandomGenerator;
@@ -101,9 +102,14 @@ public class Breakout extends WindowProgram {
                 vy = -vy;
             }
 
+            GObject collider = getCollidingObject(ball);
+
+            if (collider == paddle) {
+                vy = -vy;
+            }
+
             pause(10);
         }
-
     }
 
     public void mouseMoved(MouseEvent mouseEvent) {
@@ -112,6 +118,25 @@ public class Breakout extends WindowProgram {
         if (x >= 0 && (mouseEvent.getX() + paddle.getWidth() / 2) <= getWidth()) {
             paddle.setLocation(x, paddle.getY());
         }
+    }
+
+    private GObject getCollidingObject(GObject collisionBox) {
+        GObject collidingObject;
+
+        for (int row = 0; row < 2; row++) {
+            for (int col = 0; col < 2; col++) {
+                double x = col == 0 ? collisionBox.getX() : collisionBox.getX() + collisionBox.getWidth();
+                double y = row == 0 ? collisionBox.getY() : collisionBox.getY() + collisionBox.getHeight();
+
+                collidingObject = getElementAt(x, y);
+
+                if (collidingObject != null) {
+                    return collidingObject;
+                }
+            }
+        }
+
+        return null;
     }
 
     private void createPaddle(int x, int y, int paddleWidth, int paddleHeight) {
