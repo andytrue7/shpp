@@ -9,9 +9,6 @@ import com.shpp.cs.a.graphics.WindowProgram;
 
 import java.awt.*;
 import java.awt.event.MouseEvent;
-import java.util.HashMap;
-import java.util.Map;
-
 
 /**
  * Implement the game "Breakout"
@@ -46,17 +43,17 @@ public class Breakout extends WindowProgram {
     /**
      * Number of bricks per row
      */
-    private static final int NBRICKS_PER_ROW = 10;
+    private static final int BRICKS_PER_ROW = 10;
 
     /**
      * Number of rows of bricks
      */
-    private static final int NBRICK_ROWS = 10;
+    private static final int BRICK_ROWS = 10;
 
     /**
      * Separation between bricks
      */
-    private static final int BRICK_SEP = 4;
+    private static final int BRICK_SPACING = 4;
 
     /**
      * Height of a brick
@@ -74,37 +71,29 @@ public class Breakout extends WindowProgram {
     private static final int WALL_OFFSET_Y = 70;
 
     /**
-     * Number of turns
+     * Number of attempts a user has to win the game
      */
-    private static final int NTURNS = 3;
-
-    /**
-     * The collection of brick colors
-     */
-    private static final Color[] brickColors = {Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN};
-
-    /**
-     * The number of score a user can get for the certain brick
-     */
-    private static final Map<Color, Integer> bricksValue = new HashMap<Color, Integer>();
-
-    static {
-        bricksValue.put(Color.RED, 50);
-        bricksValue.put(Color.ORANGE, 40);
-        bricksValue.put(Color.YELLOW, 30);
-        bricksValue.put(Color.GREEN, 20);
-        bricksValue.put(Color.CYAN, 10);
-    }
+    private static final int TURNS = 3;
 
     /**
      * The text shown in case of winning
      */
-    private static final String GAME_WIN_TEMPLATE = "Congratulations! Your score: ";
+    private static final String WIN_TEMPLATE = "Congratulations! Your score: %d";
 
     /**
      * The text shown in case of losing
      */
-    private static final String GAME_OVER_TEMPLATE = "Game over! Your score: ";
+    private static final String LOSE_TEMPLATE = "Game over! Your score: %d";
+
+    /**
+     * Format of the turns label
+     */
+    private static final String TURNS_TEMPLATE = "Turns: %d";
+
+    /**
+     * Format of the score label
+     */
+    private static final String SCORE_TEMPLATE = "Score: %d";
 
     /**
      * The delay in milliseconds between frames
@@ -112,84 +101,155 @@ public class Breakout extends WindowProgram {
     private static final double PAUSE_TIME = 10;
 
     /**
+     * The label font size
+     */
+    private static final int LABEL_FONT_SIZE = 20;
+
+    /**
+     * The label font name
+     */
+    private static final String LABEL_FONT_NAME = "Arial";
+
+    /**
+     * The points for the red brick elimination
+     */
+    private static final int RED_POINTS = 50;
+
+    /**
+     * The points for the orange brick elimination
+     */
+    private static final int ORANGE_POINTS = 40;
+
+    /**
+     * The points for the yellow brick elimination
+     */
+    private static final int YELLOW_POINTS = 30;
+
+    /**
+     * The points for the green brick elimination
+     */
+    private static final int GREEN_POINTS = 20;
+
+    /**
+     * The points for the cyan brick elimination
+     */
+    private static final int CYAN_POINTS = 10;
+
+    /**
+     * The number of rows per color in the wall
+     */
+    private static final int ROWS_PER_COLOR = 2;
+
+    /**
+     * The minimal horizontal ball speed
+     */
+    private static final double MIN_BALL_SPEED_X = 1.0;
+
+    /**
+     * The maximal horizontal ball speed
+     */
+    private static final double MAX_BALL_SPEED_X = 3.0;
+
+    /**
      * The paddle
      */
     private GRect paddle;
 
-
     /**
-     * The velocity x
+     * The horizontal ball speed in pixels per frame.
+     * It generated randomly
      */
     private double vx;
 
     /**
-     * The velocity y
+     * The vertical ball speed in pixels per frame
      */
     private double vy = 3.0;
 
     /**
-     * The number of bricks in the game
+     * The number of bricks left in the game
      */
-    private int bricksNum = 0;
+    private int bricksLeft = 0;
 
     /**
      * The game score
      */
-    private int gameScore = 0;
+    private int score = 0;
+
+    /**
+     * The ball
+     */
+    private GOval ball;
+
+    /**
+     * The turns label
+     */
+    private GLabel turnsLabel;
+
+    /**
+     * The score label
+     */
+    private GLabel scoreLabel;
+
 
     @Override
     public void run() {
-        double brickWidth = (double) (getWidth() - (NBRICKS_PER_ROW - 1) * BRICK_SEP) / NBRICKS_PER_ROW;
+        setUpGame();
+        boolean isWon = playGame();
+        String template = isWon ? WIN_TEMPLATE : LOSE_TEMPLATE;
+        printResult(String.format(template, score));
+    }
 
-        addMouseListeners();
+    /**
+     * Moves the paddle to follow the mouse stopping at the horizontal window sides.
+     * Clamps the position so the paddle stays inside the window even if the mouse moves fast or leaves it.
+     * when moving a mouse fast.
+     *
+     * @param mouseEvent the event to be processed
+     */
+    public void mouseMoved(MouseEvent mouseEvent) {
+        double x = mouseEvent.getX() - paddle.getWidth() / 2;
+
+        x = Math.max(0, Math.min(x, getWidth() - paddle.getWidth()));
+        paddle.setLocation(x, paddle.getY());
+    }
+
+    /**
+     * Creates all the needed game objects and add listeners
+     */
+    private void setUpGame() {
+        double brickWidth = (double) (getWidth() - (BRICKS_PER_ROW - 1) * BRICK_SPACING) / BRICKS_PER_ROW;
+
         createPaddle(
                 (getWidth() - PADDLE_WIDTH) / 2,
                 getHeight() - PADDLE_OFFSET_Y - PADDLE_HEIGHT,
                 PADDLE_WIDTH,
                 PADDLE_HEIGHT
         );
-        GOval ball = createBall(
-                (double) (getWidth() - BALL_DIAMETER) / 2,
-                (double) (getHeight() - BALL_DIAMETER) / 2,
-                BALL_DIAMETER);
         createBrickWall(
                 brickWidth,
                 BRICK_HEIGHT,
-                BRICK_SEP,
-                NBRICK_ROWS,
-                NBRICKS_PER_ROW,
-                WALL_OFFSET_Y,
-                brickColors
+                BRICK_SPACING,
+                BRICK_ROWS,
+                BRICKS_PER_ROW,
+                WALL_OFFSET_Y
         );
-        GLabel livesLabel = createLabel("Lives: " + NTURNS);
-        livesLabel.setLocation(getWidth() - livesLabel.getWidth(), livesLabel.getHeight());
-
-        GLabel scoreLabel = createLabel("Score: " + gameScore);
-        scoreLabel.setLocation((getWidth() - scoreLabel.getWidth()) / 2, getHeight() - scoreLabel.getDescent());
-
-        generateVelocityX();
-        waitForClick();
-
-        boolean isWin = playGame(ball, NTURNS, livesLabel, scoreLabel);
-
-        if (isWin) {
-            printResult(GAME_WIN_TEMPLATE);
-        } else {
-            printResult(GAME_OVER_TEMPLATE);
-        }
+        createBall(
+                (double) (getWidth() - BALL_DIAMETER) / 2,
+                (double) (getHeight() - BALL_DIAMETER) / 2,
+                BALL_DIAMETER);
+        createLabels();
+        addMouseListeners();
     }
 
     /**
-     * Moves the paddle to follow the mouse stopping at the horizontal window sides
-     *
-     * @param mouseEvent the event to be processed
+     * Creates labels with the information e.g. turns left and score
      */
-    public void mouseMoved(MouseEvent mouseEvent) {
-        double mousePositionX = mouseEvent.getX() - paddle.getWidth() / 2;
+    private void createLabels() {
+        turnsLabel = createLabel("");
+        scoreLabel = createLabel("");
 
-        if (mousePositionX >= 0 && (mouseEvent.getX() + paddle.getWidth() / 2) <= getWidth()) {
-            paddle.setLocation(mousePositionX, paddle.getY());
-        }
+        updateLabels(TURNS);
     }
 
     /**
@@ -198,7 +258,7 @@ public class Breakout extends WindowProgram {
      * @param text to print
      */
     private void printResult(String text) {
-        GLabel resultLabel = createLabel(text + gameScore);
+        GLabel resultLabel = createLabel(text);
         resultLabel.setLocation((getWidth() - resultLabel.getWidth()) / 2, (getHeight() - resultLabel.getHeight()) / 2);
     }
 
@@ -207,48 +267,66 @@ public class Breakout extends WindowProgram {
      */
     private void generateVelocityX() {
         RandomGenerator rgen = RandomGenerator.getInstance();
-        vx = rgen.nextDouble(1.0, 3.0);
-        if (rgen.nextBoolean(0.5))
+        vx = rgen.nextDouble(MIN_BALL_SPEED_X, MAX_BALL_SPEED_X);
+        if (rgen.nextBoolean())
             vx = -vx;
     }
 
     /**
      * Describes the game logic
      *
-     * @param ball       the game object to eliminate bricks
-     * @param livesLabel to display the number of attempts a user has in a game
-     * @param scoreLabel to display the number of score a user gets during the game
-     * @return
+     * @return true if all bricks were destroyed
      */
-    private boolean playGame(GOval ball, int totalTurns, GLabel livesLabel, GLabel scoreLabel) {
-        int turns = totalTurns;
+    private boolean playGame() {
+        int turnsLeft = TURNS;
+        serveBall();
 
-        while (turns > 0 && bricksNum > 0) {
+        while (turnsLeft > 0 && bricksLeft > 0) {
             ball.move(vx, vy);
-            GObject collider = getCollidingObject(ball);
+            bounceOffWalls();
+            handleCollision();
 
-            interactWithCollidingObject(collider);
-            turns = interactWithWalls(ball) ? turns - 1 : turns;
+            if (isBallBelowWindow()) {
+                turnsLeft--;
+                if (turnsLeft > 0) {
+                    updateLabels(turnsLeft);
+                    serveBall();
+                }
+            }
 
-            livesLabel.setLabel("Lives: " + (turns));
-            scoreLabel.setLabel("Score: " + (gameScore));
-
-
+            updateLabels(turnsLeft);
             pause(PAUSE_TIME);
         }
 
-        return bricksNum == 0;
+        return bricksLeft == 0;
+    }
+
+    /**
+     * Resets the ball each failed turn
+     */
+    private void serveBall() {
+        ball.setLocation((double) (getWidth() - BALL_DIAMETER) / 2, (double) (getHeight() - BALL_DIAMETER) / 2);
+        generateVelocityX();
+        waitForClick();
+    }
+
+    /**
+     * Updates labels
+     *
+     * @param turnsLeft the number of turns left
+     */
+    private void updateLabels(int turnsLeft) {
+        turnsLabel.setLabel(String.format(TURNS_TEMPLATE, turnsLeft));
+        turnsLabel.setLocation(getWidth() - turnsLabel.getWidth(), turnsLabel.getAscent());
+
+        scoreLabel.setLabel(String.format(SCORE_TEMPLATE, score));
+        scoreLabel.setLocation((getWidth() - scoreLabel.getWidth()) / 2, getHeight() - scoreLabel.getDescent());
     }
 
     /**
      * Describes the interaction with the window sides
-     *
-     * @param ball the object which interacts with the window sides
-     * @return boolean if the object hits the bottom line which means the game resets and the player loses one attempt
      */
-    private boolean interactWithWalls(GOval ball) {
-        boolean isBottomLineHit = false;
-
+    private void bounceOffWalls() {
         if (ball.getX() <= 0 || ball.getX() + ball.getWidth() >= getWidth()) {
             vx = -vx;
         }
@@ -256,45 +334,47 @@ public class Breakout extends WindowProgram {
         if (ball.getY() <= 0) {
             vy = -vy;
         }
+    }
 
-        if (ball.getY() + ball.getHeight() >= getHeight()) {
-            isBottomLineHit = true;
-            ball.setLocation((double) (getWidth() - BALL_DIAMETER) / 2, (double) (getHeight() - BALL_DIAMETER) / 2);
-        }
-
-        return isBottomLineHit;
+    /**
+     * Detects if the ball moved below the bottom of the window
+     *
+     * @return true if the ball moves below the bottom of the window
+     */
+    private boolean isBallBelowWindow() {
+        return ball.getY() + ball.getHeight() >= getHeight();
     }
 
     /**
      * Describes the interaction with the colliding object
-     *
-     * @param collider
+     * It is used Math.abs to update vy for the paddle to avoid a ball sliding on the paddle
      */
-    private void interactWithCollidingObject(GObject collider) {
+    private void handleCollision() {
+        GObject collider = getCollidingObject();
+
         if (collider == paddle) {
             vy = -Math.abs(vy);
         } else if (collider instanceof GRect) {
-            gameScore += bricksValue.get(collider.getColor());
+            score += BrickType.pointsOf(collider.getColor());
             remove(collider);
-            bricksNum--;
+            bricksLeft--;
             vy = -vy;
         }
     }
 
     /**
-     * Gets the colliding object at the coordinates of the collisionBox side
+     * Searches for the colliding object with the ball
      *
-     * @param collisionBox the object which collides to
      * @return the colliding object or null
      */
-    private GObject getCollidingObject(GObject collisionBox) {
+    private GObject getCollidingObject() {
         GObject collidingObject;
 
-        for (int row = 0; row < 2; row++) {
-            for (int col = 0; col < 2; col++) {
-                double x = col == 0 ? collisionBox.getX() : collisionBox.getX() + collisionBox.getWidth();
-                double y = row == 0 ? collisionBox.getY() : collisionBox.getY() + collisionBox.getHeight();
+        double[] xs = {ball.getX(), ball.getX() + ball.getWidth()};
+        double[] ys = {ball.getY(), ball.getY() + ball.getHeight()};
 
+        for (double y : ys) {
+            for (double x : xs) {
                 collidingObject = getElementAt(x, y);
 
                 if (collidingObject != null) {
@@ -315,7 +395,6 @@ public class Breakout extends WindowProgram {
      * @param brickRows    the number of brick rows
      * @param brickCols    the number of bricks in a row
      * @param wallOffsetY  the number the wall is placed from the window boundary vertically
-     * @param brickColors  the array of brick colors
      */
     private void createBrickWall(
             double brickWidth,
@@ -323,10 +402,10 @@ public class Breakout extends WindowProgram {
             double brickSpacing,
             int brickRows,
             int brickCols,
-            int wallOffsetY,
-            Color[] brickColors
+            int wallOffsetY
     ) {
         double x = (getWidth() - (brickCols * brickWidth + (brickCols - 1) * brickSpacing)) / 2;
+        BrickType[] types = BrickType.values();
 
         for (int row = 0; row < brickRows; row++) {
             for (int col = 0; col < brickCols; col++) {
@@ -335,10 +414,10 @@ public class Breakout extends WindowProgram {
                         wallOffsetY + (brickHeight + brickSpacing) * row,
                         brickWidth,
                         brickHeight,
-                        brickColors[row / 2]
+                        types[(row / ROWS_PER_COLOR) % types.length].color
                 );
 
-                bricksNum++;
+                bricksLeft++;
             }
         }
     }
@@ -363,14 +442,11 @@ public class Breakout extends WindowProgram {
      * @param x        the x coordinate of the upper left corner of the bounding box
      * @param y        the y coordinate of the upper left corner of the bounding box
      * @param diameter the ball diameter
-     * @return a ball
      */
-    private GOval createBall(double x, double y, double diameter) {
-        GOval ball = new GOval(x, y, diameter, diameter);
+    private void createBall(double x, double y, double diameter) {
+        ball = new GOval(x, y, diameter, diameter);
         ball.setFilled(true);
         add(ball);
-
-        return ball;
     }
 
     /**
@@ -397,9 +473,34 @@ public class Breakout extends WindowProgram {
      */
     private GLabel createLabel(String text) {
         GLabel label = new GLabel(text);
-        label.setFont(new Font("Arial", Font.BOLD, 20));
+        label.setFont(new Font(LABEL_FONT_NAME, Font.BOLD, LABEL_FONT_SIZE));
         add(label);
 
         return label;
+    }
+
+    /**
+     * Holds colors with their points
+     */
+    private enum BrickType {
+        RED(Color.RED, RED_POINTS), ORANGE(Color.ORANGE, ORANGE_POINTS), YELLOW(Color.YELLOW, YELLOW_POINTS),
+        GREEN(Color.GREEN, GREEN_POINTS), CYAN(Color.CYAN, CYAN_POINTS);
+
+        private final Color color;
+        private final int points;
+
+        BrickType(Color color, int points) {
+            this.color = color;
+            this.points = points;
+        }
+
+        static int pointsOf(Color color) {
+            for (BrickType type : values()) {
+                if (type.color.equals(color)) {
+                    return type.points;
+                }
+            }
+            return 0;
+        }
     }
 }
