@@ -34,16 +34,6 @@ public class Assignment3Part6 extends WindowProgram {
     private static final double END_DIAMETER = 40;
 
     /**
-     * The number of rows to place the circles
-     */
-    private static final int NUM_ROWS = 2;
-
-    /**
-     * The number of columns to place the circles
-     */
-    private static final int NUM_COLS = 2;
-
-    /**
      * The divider to find the center of the area
      */
     private static final int CENTER_DIVIDER = 2;
@@ -58,11 +48,14 @@ public class Assignment3Part6 extends WindowProgram {
      */
     private static final String ANIMATION_DURATION_MESSAGE_TEMPLATE = "Animation duration time: %d";
 
+    /**
+     * The colors the circles use during the animation
+     */
+    private static final Color[] COLORS = new Color[]{Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE, Color.PINK};
+
     @Override
     public void run() {
-        Color[] colors = new Color[]{Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE, Color.PINK};
-
-        ArrayList<GOval> circles = createCircles(NUM_ROWS, NUM_COLS, DIAMETER);
+        ArrayList<GOval> circles = createCircles(DIAMETER);
 
         long startTime = System.currentTimeMillis();
 
@@ -71,7 +64,7 @@ public class Assignment3Part6 extends WindowProgram {
                 updateCircle(
                         circle,
                         TOTAL_FRAMES - i,
-                        colors[(i / FRAMES_PER_COLOR) % colors.length],
+                        COLORS[(i / FRAMES_PER_COLOR) % COLORS.length],
                         END_DIAMETER
                 );
             }
@@ -90,22 +83,21 @@ public class Assignment3Part6 extends WindowProgram {
     /**
      * Creates circles in the window and put them in the list
      *
-     * @param rows     the number of rows to place the circles
-     * @param cols     the number of columns to place the circles
      * @param diameter the circle diameter
      * @return the list of circles
      */
-    private ArrayList<GOval> createCircles(int rows, int cols, double diameter) {
+    private ArrayList<GOval> createCircles(double diameter) {
         ArrayList<GOval> circles = new ArrayList<>();
 
-        for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < cols; col++) {
-                double posX = col == 0 ? 0 : getWidth() - diameter;
-                double posY = row == 0 ? 0 : getHeight() - diameter;
+        double[] xs = {0, getWidth() - diameter};
+        double[] ys = {0, getHeight() - diameter};
 
-                circles.add(createCircle(posX, posY, diameter));
+        for (double y : ys) {
+            for (double x : xs) {
+                circles.add(createCircle(x, y, diameter));
             }
         }
+
         return circles;
     }
 

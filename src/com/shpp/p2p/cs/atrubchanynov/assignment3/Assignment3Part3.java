@@ -6,7 +6,7 @@ import java.util.InputMismatchException;
 import java.util.function.Function;
 
 /**
- * Contains the method to find the result of raising a number to a power
+ * Contains the methods to read base and exponent numbers and find the result of raising the base to the exponent
  */
 public class Assignment3Part3 extends TextProgram {
 
@@ -75,9 +75,9 @@ public class Assignment3Part3 extends TextProgram {
      * Calculates the result of raising a number to a power.
      * The method can accept negative base and negative exponent. In case of negative exponent: a^-n == (1/a)^n
      * Zero raised to a negative power returns Infinity.
-     * The exponent has a long type which protects from the MIN_VALUE overflow.
+     * The exponent has a long type which protects from the overflow.
      * base = 1 / base only happens at the top level, the recursive calls always get a non-negative exponent.
-     * The algorithm is exponentiation by squaring (O(log n))
+     * The algorithm is exponentiation by squaring (O(log n)): for n = 1,000,000 it's about 20 levels
      *
      * @param base     the number to raise to a power
      * @param exponent the power for raising a number

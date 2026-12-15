@@ -1,8 +1,7 @@
 package com.shpp.p2p.cs.atrubchanynov.assignment3;
 
+import acm.util.RandomGenerator;
 import com.shpp.cs.a.console.TextProgram;
-
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Imitates the lucky man game in the Bernoulli's casino.
@@ -99,7 +98,8 @@ public class Assignment3Part5 extends TextProgram {
      * @return true or false
      */
     private boolean isHeads() {
-        return ThreadLocalRandom.current().nextBoolean();
+        RandomGenerator rgen = RandomGenerator.getInstance();
+        return rgen.nextBoolean();
     }
 
     /**
