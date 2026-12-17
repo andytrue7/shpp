@@ -30,9 +30,14 @@ public class Assignment3Part3 extends TextProgram {
      */
     private static final String INVALID_INPUT_MESSAGE = "Invalid input!";
 
+    /**
+     * The number the raising to power starts from
+     */
+    private static final int INIT_BASE = 1;
+
     @Override
     public void run() {
-        PowerOperands input = getUserInput();
+        PowerOperands input = readInput();
 
         double result = power(input.base(), input.exponent());
 
@@ -45,7 +50,7 @@ public class Assignment3Part3 extends TextProgram {
      *
      * @return the record with base and exponent
      */
-    private PowerOperands getUserInput() {
+    private PowerOperands readInput() {
         double base = readNumber(BASE_NUMBER_PROMPT, this::readDouble);
         int exponent = readNumber(EXPONENT_NUMBER_PROMPT, this::readInt);
 
@@ -60,7 +65,7 @@ public class Assignment3Part3 extends TextProgram {
      * @param <T>    the generic parameter covers the return type as extended from Number
      * @return the requested number
      */
-    private <T> T readNumber(String prompt, Function<String, T> reader) {
+    private <T extends Number> T readNumber(String prompt, Function<String, T> reader) {
         while (true) {
             try {
                 return reader.apply(prompt);
@@ -76,8 +81,6 @@ public class Assignment3Part3 extends TextProgram {
      * The method can accept negative base and negative exponent. In case of negative exponent: a^-n == (1/a)^n
      * Zero raised to a negative power returns Infinity.
      * The exponent has a long type which protects from the overflow.
-     * base = 1 / base only happens at the top level, the recursive calls always get a non-negative exponent.
-     * The algorithm is exponentiation by squaring (O(log n)): for n = 1,000,000 it's about 20 levels
      *
      * @param base     the number to raise to a power
      * @param exponent the power for raising a number
@@ -88,19 +91,20 @@ public class Assignment3Part3 extends TextProgram {
             return 1;
         }
 
-        long positiveExponent = Math.abs(exponent);
+        double localBase = base;
+        double result = INIT_BASE;
 
         if (exponent < 0) {
-            base = 1 / base;
+            localBase = 1 / base;
         }
 
-        double half = power(base, positiveExponent / 2);
+        long positiveExponent = Math.abs(exponent);
 
-        if (positiveExponent % 2 == 0) {
-            return half * half;
+        for (int i = 0; i < positiveExponent; i++) {
+            result *= localBase;
         }
 
-        return half * half * base;
+        return result;
     }
 
     /**
