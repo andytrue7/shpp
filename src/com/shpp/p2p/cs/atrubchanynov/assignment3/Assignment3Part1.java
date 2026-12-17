@@ -80,7 +80,7 @@ public class Assignment3Part1 extends TextProgram {
     private static final int NUMBER_OF_DAYS_TO_POLL = 7;
 
     /**
-     *
+     * The health goals a user needs to achieve
      */
     private static final HealthGoal[] HEALTH_GOALS = {
             new HealthGoal(
@@ -132,7 +132,7 @@ public class Assignment3Part1 extends TextProgram {
     private double readMinutes(int dayNumber) {
         while (true) {
             try {
-                double minutes = readDouble(MINUTES_PROMPT_TEMPLATE.formatted(dayNumber));
+                double minutes = readInt(MINUTES_PROMPT_TEMPLATE.formatted(dayNumber));
 
                 if (minutes >= 0 && minutes <= MINUTES_IN_DAY) {
                     return minutes;

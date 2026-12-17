@@ -39,9 +39,32 @@ public class Assignment3Part2 extends TextProgram {
      */
     private static final String ODD_NUMBER_TEMPLATE = "%d is odd so I make 3n + 1: %d";
 
+    /**
+     * The number means the sequence is over
+     */
+    private static final int TARGET_NUMBER = 1;
+
+    /**
+     * The divisor is the part of the formula.
+     * It is used to divide the even number in the collatz sequence
+     */
+    private static final int DIVISOR = 2;
+
+    /**
+     * The multiplier is the part of the formula.
+     * It is used to multiply the odd number in the collatz sequence
+     */
+    private static final int MULTIPLIER = 3;
+
+    /**
+     * The multiplier is the part of the formula.
+     * It is used to increment the odd number in the collatz sequence
+     */
+    private static final int INCREMENT = 1;
+
     @Override
     public void run() {
-        int startNumber = readPositiveInt();
+        int startNumber = readInput();
 
         printCollatzSequence(startNumber);
 
@@ -56,11 +79,11 @@ public class Assignment3Part2 extends TextProgram {
     private void printCollatzSequence(int startNumber) {
         long current = startNumber;
 
-        while (current != 1) {
+        do {
             long next = nextCollatzValue(current);
             printStep(current, next);
             current = next;
-        }
+        } while (current != TARGET_NUMBER);
     }
 
     /**
@@ -71,7 +94,7 @@ public class Assignment3Part2 extends TextProgram {
      */
     private void printStep(long current, long next) {
         String template = isEven(current) ? EVEN_NUMBER_TEMPLATE : ODD_NUMBER_TEMPLATE;
-        println(String.format(template, current, next));
+        println(template.formatted(current, next));
     }
 
 
@@ -84,7 +107,7 @@ public class Assignment3Part2 extends TextProgram {
      * @return the next value of the sequence
      */
     private long nextCollatzValue(long number) {
-        return isEven(number) ? number / 2 : number * 3 + 1;
+        return isEven(number) ? number / DIVISOR : number * MULTIPLIER + INCREMENT;
     }
 
     /**
@@ -94,31 +117,21 @@ public class Assignment3Part2 extends TextProgram {
      *
      * @return input value as integer
      */
-    private int readPositiveInt() {
+    private int readInput() {
         while (true) {
             try {
-                int value = readInt(INPUT_PROMPT);
+                int number = readInt(INPUT_PROMPT);
 
-                if (isPositive(value)) {
-                    return value;
+                if (number > 0) {
+                    return number;
                 }
 
                 println(NOT_POSITIVE_MESSAGE);
-            } catch (InputMismatchException ignored) {
+            } catch (InputMismatchException _) {
                 println(NOT_A_NUMBER_MESSAGE);
                 readLine();
             }
         }
-    }
-
-    /**
-     * Checks whether a number is greater than zero
-     *
-     * @param number the number to validate
-     * @return true if the number is positive
-     */
-    private boolean isPositive(long number) {
-        return number > 0;
     }
 
     /**
