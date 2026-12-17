@@ -52,7 +52,7 @@ public class Assignment3Part1 extends TextProgram {
     /**
      * The recommended number of minutes to train for the good cardio health
      */
-    private static final double CARDIO_MIN_MINUTES = 30;
+    private static final int CARDIO_MIN_MINUTES = 30;
 
     /**
      * The recommended number of days to train for the healthy blood pressure
@@ -62,7 +62,7 @@ public class Assignment3Part1 extends TextProgram {
     /**
      * The recommended number of minutes to train for the healthy blood pressure
      */
-    private static final double BLOOD_PRESSURE_MIN_MINUTES = 40;
+    private static final int BLOOD_PRESSURE_MIN_MINUTES = 40;
 
     /**
      * Message shown when the entered number of minutes is invalid
@@ -79,34 +79,32 @@ public class Assignment3Part1 extends TextProgram {
      */
     private static final int NUMBER_OF_DAYS_TO_POLL = 7;
 
+    /**
+     *
+     */
+    private static final HealthGoal[] HEALTH_GOALS = {
+            new HealthGoal(
+                    CARDIO_TITLE,
+                    CARDIO_PURPOSE_TEXT,
+                    CARDIO_MIN_MINUTES,
+                    CARDIO_MIN_DAYS
+            ),
+            new HealthGoal(
+                    BLOOD_PRESSURE_TITLE,
+                    BLOOD_PRESSURE_PURPOSE_TEXT,
+                    BLOOD_PRESSURE_MIN_MINUTES,
+                    BLOOD_PRESSURE_MIN_DAYS
+            )
+    };
+
     @Override
     public void run() {
         double[] weeklyMinutes = readWeeklyMinutes();
 
-        for (HealthGoal goal : createHealthGoals()) {
+        for (HealthGoal goal : HEALTH_GOALS) {
             int missingDays = goal.minDays() - countDaysWithAtLeast(weeklyMinutes, goal.minMinutes());
             printGoalResult(goal.title(), goal.purpose(), missingDays);
         }
-    }
-
-    /**
-     * Creates health goals
-     *
-     * @return the array of health goals
-     */
-    private HealthGoal[] createHealthGoals() {
-        return new HealthGoal[]{
-                new HealthGoal(
-                        CARDIO_TITLE,
-                        CARDIO_PURPOSE_TEXT,
-                        CARDIO_MIN_MINUTES,
-                        CARDIO_MIN_DAYS),
-                new HealthGoal(
-                        BLOOD_PRESSURE_TITLE,
-                        BLOOD_PRESSURE_PURPOSE_TEXT,
-                        BLOOD_PRESSURE_MIN_MINUTES,
-                        BLOOD_PRESSURE_MIN_DAYS)
-        };
     }
 
     /**
@@ -134,14 +132,14 @@ public class Assignment3Part1 extends TextProgram {
     private double readMinutes(int dayNumber) {
         while (true) {
             try {
-                double minutes = readDouble(String.format(MINUTES_PROMPT_TEMPLATE, dayNumber));
+                double minutes = readDouble(MINUTES_PROMPT_TEMPLATE.formatted(dayNumber));
 
-                if (isValidMinutes(minutes)) {
+                if (minutes >= 0 && minutes <= MINUTES_IN_DAY) {
                     return minutes;
                 }
 
                 println(INVALID_INPUT_ERROR_MESSAGE);
-            } catch (InputMismatchException ignored) {
+            } catch (InputMismatchException _) {
                 println(INVALID_INPUT_ERROR_MESSAGE);
                 readLine();
             }
@@ -174,23 +172,11 @@ public class Assignment3Part1 extends TextProgram {
      * @param missingDays the number of days a user needed to train to achieve the goal
      */
     private void printGoalResult(String title, String purpose, int missingDays) {
+        String message = missingDays <= 0 ?
+                SUCCESSFUL_TRAINING_RESULT_TEMPLATE.formatted(purpose) :
+                NOT_ENOUGH_DAYS_TEMPLATE.formatted(missingDays);
         println(title);
-
-        if (missingDays <= 0) {
-            println(String.format(SUCCESSFUL_TRAINING_RESULT_TEMPLATE, purpose));
-        } else {
-            println(String.format(NOT_ENOUGH_DAYS_TEMPLATE, missingDays));
-        }
-    }
-
-    /**
-     * Validates the number of minutes input from a user
-     *
-     * @param minutes data to validate
-     * @return true if input is valid otherwise returns false
-     */
-    private boolean isValidMinutes(double minutes) {
-        return minutes >= 0 && minutes <= MINUTES_IN_DAY;
+        println(message);
     }
 
     /**
@@ -204,7 +190,7 @@ public class Assignment3Part1 extends TextProgram {
     private record HealthGoal(
             String title,
             String purpose,
-            double minMinutes,
+            int minMinutes,
             int minDays
     ) {
     }
