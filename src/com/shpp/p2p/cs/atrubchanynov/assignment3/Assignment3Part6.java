@@ -19,9 +19,14 @@ public class Assignment3Part6 extends WindowProgram {
     private static final int TOTAL_FRAMES = 50;
 
     /**
+     * The frames per second
+     */
+    private static final int FPS = 10;
+
+    /**
      * The amount of time to pause between frames
      */
-    private static final double PAUSE_TIME = 1000.0 / 10;
+    private static final double PAUSE_TIME = 1000.0 / FPS;
 
     /**
      * The circle diameter
@@ -32,11 +37,6 @@ public class Assignment3Part6 extends WindowProgram {
      * The target diameter after resizing
      */
     private static final double END_DIAMETER = 40;
-
-    /**
-     * The divider to find the center of the area
-     */
-    private static final int CENTER_DIVIDER = 2;
 
     /**
      * Used to pick a color after certain amount of frames
@@ -51,7 +51,7 @@ public class Assignment3Part6 extends WindowProgram {
     /**
      * The colors the circles use during the animation
      */
-    private static final Color[] COLORS = new Color[]{Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE, Color.PINK};
+    private static final Color[] COLORS = {Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE, Color.PINK};
 
     @Override
     public void run() {
@@ -131,8 +131,8 @@ public class Assignment3Part6 extends WindowProgram {
         );
 
         circle.setLocation(
-                circle.getX() + (((getWidth() - circle.getWidth()) / CENTER_DIVIDER) - circle.getX()) / framesLeft,
-                circle.getY() + (((getHeight() - circle.getHeight()) / CENTER_DIVIDER) - circle.getY()) / framesLeft
+                circle.getX() + (((getWidth() - circle.getWidth()) / 2) - circle.getX()) / framesLeft,
+                circle.getY() + (((getHeight() - circle.getHeight()) / 2) - circle.getY()) / framesLeft
         );
 
         circle.setColor(color);
