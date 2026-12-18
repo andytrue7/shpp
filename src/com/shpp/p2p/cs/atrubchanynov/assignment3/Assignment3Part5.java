@@ -48,15 +48,19 @@ public class Assignment3Part5 extends TextProgram {
     /**
      * The main game logic
      *
-     * @param targetPrize the total amount at which the game ends
+     * @param targetPrize     the total amount at which the game ends
+     * @param initialPrize    the number to start with
+     * @param prizeMultiplier the number to multiply by the prize for every "heads" case
      * @return the game result
      */
     private GameResult playGame(int targetPrize, int initialPrize, int prizeMultiplier) {
         long total = 0;
         int rounds = 0;
 
+        RandomGenerator rgen = RandomGenerator.getInstance();
+
         while (total < targetPrize) {
-            long prize = playRound(initialPrize, prizeMultiplier);
+            long prize = playRound(rgen, initialPrize, prizeMultiplier);
 
             total += prize;
             rounds++;
@@ -81,25 +85,18 @@ public class Assignment3Part5 extends TextProgram {
     /**
      * Simulates the game round
      *
+     * @param rgen            to simulate a coin flip
+     * @param initialPrize    the number to start with
+     * @param prizeMultiplier the number to multiply by the prize for every "heads" case
      * @return the amount of money collected in the one game round
      */
-    private int playRound(int initialPrize, int prizeMultiplier) {
+    private int playRound(RandomGenerator rgen, int initialPrize, int prizeMultiplier) {
         int prize = initialPrize;
 
-        while (isHeads()) {
+        while (rgen.nextBoolean()) {
             prize *= prizeMultiplier;
         }
         return prize;
-    }
-
-    /**
-     * Simulates a fair coin flip.
-     *
-     * @return true or false
-     */
-    private boolean isHeads() {
-        RandomGenerator rgen = RandomGenerator.getInstance();
-        return rgen.nextBoolean();
     }
 
     /**
