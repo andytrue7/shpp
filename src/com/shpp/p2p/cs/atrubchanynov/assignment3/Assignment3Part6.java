@@ -69,12 +69,7 @@ public class Assignment3Part6 extends WindowProgram {
                 );
             }
 
-            double deadline = startTime + (i + 1) * PAUSE_TIME;
-            double timeLeft = deadline - System.currentTimeMillis();
-
-            if (timeLeft > 0) {
-                pause(timeLeft);
-            }
+            pause(PAUSE_TIME);
         }
 
         println(String.format(ANIMATION_DURATION_MESSAGE_TEMPLATE, System.currentTimeMillis() - startTime));
@@ -125,16 +120,16 @@ public class Assignment3Part6 extends WindowProgram {
      * @param endDiameter the target circle diameter as the result of resizing
      */
     private void updateCircle(GOval circle, int framesLeft, Color color, double endDiameter) {
-        circle.setSize(
-                circle.getWidth() + (endDiameter - circle.getWidth()) / framesLeft,
-                circle.getHeight() + (endDiameter - circle.getHeight()) / framesLeft
-        );
+        double currentDiameter = circle.getWidth();
+        double newDiameter = currentDiameter + ((endDiameter - currentDiameter) / framesLeft);
 
-        circle.setLocation(
-                circle.getX() + (((getWidth() - circle.getWidth()) / 2) - circle.getX()) / framesLeft,
-                circle.getY() + (((getHeight() - circle.getHeight()) / 2) - circle.getY()) / framesLeft
-        );
+        double targetX = (getWidth() - currentDiameter) / 2.0;
+        double targetY = (getHeight() - currentDiameter) / 2.0;
+        double stepX = (targetX - circle.getX()) / framesLeft;
+        double stepY = (targetY - circle.getY()) / framesLeft;
 
+        circle.setSize(newDiameter, newDiameter);
+        circle.move(stepX, stepY);
         circle.setColor(color);
     }
 }
