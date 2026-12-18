@@ -6,7 +6,7 @@ import com.shpp.cs.a.graphics.WindowProgram;
 import java.awt.Color;
 
 /**
- * Draws a pyramid of bricks centered at the bottom of the window, scaled to fit it.
+ * Draws a pyramid of bricks centered at the bottom of the window.
  */
 public class Assignment3Part4 extends WindowProgram {
     /**
@@ -31,9 +31,14 @@ public class Assignment3Part4 extends WindowProgram {
     private static final int BRICKS_IN_BASE = 5;
 
     /**
-     * Defines the brick height to width proportion
+     * The brick width
      */
-    private static final double BRICK_HEIGHT_TO_WIDTH_RATIO = 30.0 / 50.0;
+    private static final double BRICK_WIDTH = 50;
+
+    /**
+     * The brick height
+     */
+    private static final double BRICK_HEIGHT = 30;
 
     /**
      * The brick outline color
@@ -45,58 +50,15 @@ public class Assignment3Part4 extends WindowProgram {
      */
     private static final Color BRICK_FILL_COLOR = Color.ORANGE;
 
-    /**
-     * Maximum share of the window width the pyramid may occupy (0 to 1)
-     */
-    private static final double MAX_PYRAMID_WIDTH_RATIO = 0.6;
-
-    /**
-     * Maximum share of the window height the pyramid may occupy (0 to 1)
-     */
-    private static final double MAX_PYRAMID_HEIGHT_RATIO = 0.4;
-
     @Override
     public void run() {
-        BrickSize brickSize = calcBrickSize(
-                BRICK_HEIGHT_TO_WIDTH_RATIO,
-                MAX_PYRAMID_WIDTH_RATIO,
-                MAX_PYRAMID_HEIGHT_RATIO,
-                BRICKS_IN_BASE
-        );
         drawPyramid(
-                brickSize.width(),
-                brickSize.height(),
+                BRICK_WIDTH,
+                BRICK_HEIGHT,
                 BRICKS_IN_BASE,
                 BRICK_FILL_COLOR,
                 BRICK_OUTLINE_COLOR
         );
-    }
-
-    /**
-     * Calculates the largest brick size that keeps the pyramid within the allowed share of the window
-     *
-     * @param heightToWidthRatio brick height divided by brick width
-     * @param pyramidWidthRatio  maximum share of the window width the pyramid may occupy
-     * @param pyramidHeightRatio maximum share of the window height the pyramid may occupy
-     * @param bricksInBase       the number of bricks in the pyramid base
-     * @return the brick size
-     */
-    private BrickSize calcBrickSize(
-            double heightToWidthRatio,
-            double pyramidWidthRatio,
-            double pyramidHeightRatio,
-            int bricksInBase
-    ) {
-        double maxPyramidWidth = getWidth() * pyramidWidthRatio;
-        double maxPyramidHeight = getHeight() * pyramidHeightRatio;
-
-        double maxBrickWidth = maxPyramidWidth / bricksInBase;
-        double maxBrickHeight = maxPyramidHeight / bricksInBase;
-
-        double brickWidth = Math.min(maxBrickWidth, maxBrickHeight / heightToWidthRatio);
-        double brickHeight = brickWidth * heightToWidthRatio;
-
-        return new BrickSize(brickWidth, brickHeight);
     }
 
     /**
@@ -115,12 +77,12 @@ public class Assignment3Part4 extends WindowProgram {
             Color fillColor,
             Color outlineColor
     ) {
-        for (int row = bricksInBase; row > 0; row--) {
-            double rowFromBottom = bricksInBase - row + 1;
-            double rowX = (getWidth() - brickWidth * row) / 2;
+        for (int row = bricksInBase - 1; row >= 0; row--) {
+            double rowFromBottom = bricksInBase - row;
+            double rowX = (getWidth() - brickWidth * row) / 2.0;
             double rowY = getHeight() - brickHeight * rowFromBottom;
 
-            for (int col = 0; col < row; col++) {
+            for (int col = 0; col <= row; col++) {
                 drawBrick(
                         rowX + brickWidth * col,
                         rowY,
@@ -149,14 +111,5 @@ public class Assignment3Part4 extends WindowProgram {
         brick.setFillColor(fillColor);
         brick.setColor(outlineColor);
         add(brick);
-    }
-
-    /**
-     * Holds the brick width and height
-     *
-     * @param width  the brick width
-     * @param height the brick height
-     */
-    private record BrickSize(double width, double height) {
     }
 }
