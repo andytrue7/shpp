@@ -2,9 +2,6 @@ package com.shpp.p2p.cs.atrubchanynov.assignment3;
 
 import com.shpp.cs.a.console.TextProgram;
 
-import java.util.InputMismatchException;
-import java.util.function.Function;
-
 /**
  * Contains the methods to read base and exponent numbers and find the result of raising the base to the exponent
  */
@@ -33,7 +30,7 @@ public class Assignment3Part3 extends TextProgram {
     /**
      * The number the raising to power starts from
      */
-    private static final int INIT_BASE = 1;
+    private static final int INITIAL_RESULT = 1;
 
     @Override
     public void run() {
@@ -51,29 +48,22 @@ public class Assignment3Part3 extends TextProgram {
      * @return the record with base and exponent
      */
     private PowerOperands readInput() {
-        double base = readNumber(BASE_NUMBER_PROMPT, this::readDouble);
-        int exponent = readNumber(EXPONENT_NUMBER_PROMPT, this::readInt);
+        double base = InputReader.read(
+                this,
+                BASE_NUMBER_PROMPT,
+                this::readDouble,
+                b -> !Double.isNaN(b) && !Double.isInfinite(b),
+                INVALID_INPUT_MESSAGE
+        );
+        int exponent = InputReader.read(
+                this,
+                EXPONENT_NUMBER_PROMPT,
+                this::readInt,
+                e -> true,
+                INVALID_INPUT_MESSAGE
+        );
 
         return new PowerOperands(base, exponent);
-    }
-
-    /**
-     * The generic helper method reads a number
-     *
-     * @param prompt asks a user to enter a number
-     * @param reader reads the number of the certain type
-     * @param <T>    the generic parameter covers the return type as extended from Number
-     * @return the requested number
-     */
-    private <T extends Number> T readNumber(String prompt, Function<String, T> reader) {
-        while (true) {
-            try {
-                return reader.apply(prompt);
-            } catch (InputMismatchException ignored) {
-                println(INVALID_INPUT_MESSAGE);
-                readLine();
-            }
-        }
     }
 
     /**
@@ -86,21 +76,18 @@ public class Assignment3Part3 extends TextProgram {
      * @param exponent the power for raising a number
      * @return the result of raising a base to an exponent
      */
-    private double power(double base, long exponent) {
-        if (exponent == 0) {
-            return 1;
-        }
-
+    private double power(double base, int exponent) {
         double localBase = base;
-        double result = INIT_BASE;
+        double result = INITIAL_RESULT;
+
+        int absoluteExponent = exponent;
 
         if (exponent < 0) {
+            absoluteExponent = Math.abs(exponent);
             localBase = 1 / base;
         }
 
-        long positiveExponent = Math.abs(exponent);
-
-        for (int i = 0; i < positiveExponent; i++) {
+        for (int i = 0; i < absoluteExponent; i++) {
             result *= localBase;
         }
 

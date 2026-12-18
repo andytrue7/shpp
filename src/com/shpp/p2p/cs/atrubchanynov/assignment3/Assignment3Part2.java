@@ -37,7 +37,7 @@ public class Assignment3Part2 extends TextProgram {
     /**
      * Used to print a step when the current number is odd
      */
-    private static final String ODD_NUMBER_TEMPLATE = "%d is odd so I make 3n + 1: %d";
+    private static final String ODD_NUMBER_TEMPLATE = "%d is odd so I make %dn + %d: %d";
 
     /**
      * The number means the sequence is over
@@ -57,14 +57,25 @@ public class Assignment3Part2 extends TextProgram {
     private static final int MULTIPLIER = 3;
 
     /**
-     * The multiplier is the part of the formula.
+     * The increment is the part of the formula.
      * It is used to increment the odd number in the collatz sequence
      */
     private static final int INCREMENT = 1;
 
+    /**
+     * Shows when a user entered the invalid number
+     */
+    private static final String INVALID_INPUT_MESSAGE = "Invalid input!";
+
     @Override
     public void run() {
-        int startNumber = readInput();
+        int startNumber = InputReader.read(
+                this,
+                INPUT_PROMPT,
+                this::readInt,
+                n -> n > 0,
+                INVALID_INPUT_MESSAGE
+        );
 
         printCollatzSequence(startNumber);
 
@@ -93,8 +104,9 @@ public class Assignment3Part2 extends TextProgram {
      * @param next    the number to be calculated next
      */
     private void printStep(long current, long next) {
-        String template = isEven(current) ? EVEN_NUMBER_TEMPLATE : ODD_NUMBER_TEMPLATE;
-        println(template.formatted(current, next));
+        String template = isEven(current) ? EVEN_NUMBER_TEMPLATE.formatted(current, next)
+                : ODD_NUMBER_TEMPLATE.formatted(current, MULTIPLIER, INCREMENT, next);
+        println(template);
     }
 
 
@@ -108,30 +120,6 @@ public class Assignment3Part2 extends TextProgram {
      */
     private long nextCollatzValue(long number) {
         return isEven(number) ? number / DIVISOR : number * MULTIPLIER + INCREMENT;
-    }
-
-    /**
-     * Requests a positive integer value.
-     * The program doesn't accept numbers that exceed the max value supported by the integer type.
-     * It loops until the input is valid.
-     *
-     * @return input value as integer
-     */
-    private int readInput() {
-        while (true) {
-            try {
-                int number = readInt(INPUT_PROMPT);
-
-                if (number > 0) {
-                    return number;
-                }
-
-                println(NOT_POSITIVE_MESSAGE);
-            } catch (InputMismatchException _) {
-                println(NOT_A_NUMBER_MESSAGE);
-                readLine();
-            }
-        }
     }
 
     /**

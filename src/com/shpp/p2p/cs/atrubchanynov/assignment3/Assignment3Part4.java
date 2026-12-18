@@ -77,12 +77,12 @@ public class Assignment3Part4 extends WindowProgram {
             Color fillColor,
             Color outlineColor
     ) {
-        for (int row = bricksInBase - 1; row >= 0; row--) {
-            double rowFromBottom = bricksInBase - row;
+        for (int row = bricksInBase; row > 0; row--) {
+            double rowFromBottom = bricksInBase - row + 1.0;
             double rowX = (getWidth() - brickWidth * row) / 2.0;
             double rowY = getHeight() - brickHeight * rowFromBottom;
 
-            for (int col = 0; col <= row; col++) {
+            for (int col = 0; col < row; col++) {
                 drawBrick(
                         rowX + brickWidth * col,
                         rowY,

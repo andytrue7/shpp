@@ -116,34 +116,16 @@ public class Assignment3Part1 extends TextProgram {
         double[] weeklyMinutes = new double[NUMBER_OF_DAYS_TO_POLL];
 
         for (int day = 0; day < weeklyMinutes.length; day++) {
-            weeklyMinutes[day] = readMinutes(day + 1);
+            weeklyMinutes[day] = InputReader.<Integer>read(
+                    this,
+                    MINUTES_PROMPT_TEMPLATE.formatted(day + 1),
+                    this::readInt,
+                    m -> m >= 0 && m <= MINUTES_IN_DAY,
+                    INVALID_INPUT_ERROR_MESSAGE
+            );
         }
 
         return weeklyMinutes;
-    }
-
-    /**
-     * Reads number of minutes a user trained for the certain day.
-     * It loops until the input is valid.
-     *
-     * @param dayNumber The number of day of the week
-     * @return minutes a user trained
-     */
-    private double readMinutes(int dayNumber) {
-        while (true) {
-            try {
-                double minutes = readInt(MINUTES_PROMPT_TEMPLATE.formatted(dayNumber));
-
-                if (minutes >= 0 && minutes <= MINUTES_IN_DAY) {
-                    return minutes;
-                }
-
-                println(INVALID_INPUT_ERROR_MESSAGE);
-            } catch (InputMismatchException _) {
-                println(INVALID_INPUT_ERROR_MESSAGE);
-                readLine();
-            }
-        }
     }
 
     /**
