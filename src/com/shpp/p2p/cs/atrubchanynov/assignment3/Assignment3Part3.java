@@ -70,7 +70,6 @@ public class Assignment3Part3 extends TextProgram {
      * Calculates the result of raising a number to a power.
      * The method can accept negative base and negative exponent. In case of negative exponent: a^-n == (1/a)^n
      * Zero raised to a negative power returns Infinity.
-     * The exponent has a long type which protects from the overflow.
      *
      * @param base     the number to raise to a power
      * @param exponent the power for raising a number
@@ -80,14 +79,14 @@ public class Assignment3Part3 extends TextProgram {
         double localBase = base;
         double result = INITIAL_RESULT;
 
-        int absoluteExponent = exponent;
+        long absoluteExponent = exponent;
 
-        if (exponent < 0) {
-            absoluteExponent = Math.abs(exponent);
+        if (absoluteExponent < 0) {
+            absoluteExponent = Math.abs(absoluteExponent);
             localBase = 1 / base;
         }
 
-        for (int i = 0; i < absoluteExponent; i++) {
+        for (long i = 0; i < absoluteExponent; i++) {
             result *= localBase;
         }
 
