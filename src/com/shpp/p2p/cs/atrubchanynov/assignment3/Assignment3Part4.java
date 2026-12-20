@@ -52,44 +52,26 @@ public class Assignment3Part4 extends WindowProgram {
 
     @Override
     public void run() {
-        drawPyramid(
-                BRICK_WIDTH,
-                BRICK_HEIGHT,
-                BRICKS_IN_BASE,
-                BRICK_FILL_COLOR,
-                BRICK_OUTLINE_COLOR
-        );
+        drawPyramid();
     }
 
     /**
      * Draws a pyramid
-     *
-     * @param brickWidth   the brick width
-     * @param brickHeight  the brick height
-     * @param bricksInBase the number of bricks in the pyramid base
-     * @param fillColor    the brick fill color
-     * @param outlineColor the brick outline color
      */
-    private void drawPyramid(
-            double brickWidth,
-            double brickHeight,
-            int bricksInBase,
-            Color fillColor,
-            Color outlineColor
-    ) {
-        for (int row = bricksInBase; row > 0; row--) {
-            double rowFromBottom = bricksInBase - row + 1.0;
-            double rowX = (getWidth() - brickWidth * row) / 2.0;
-            double rowY = getHeight() - brickHeight * rowFromBottom;
+    private void drawPyramid() {
+        for (int row = BRICKS_IN_BASE; row > 0; row--) {
+            double rowFromBottom = BRICKS_IN_BASE - row + 1.0;
+            double rowX = (getWidth() - BRICK_WIDTH * row) / 2.0;
+            double rowY = getHeight() - BRICK_HEIGHT * rowFromBottom;
 
             for (int col = 0; col < row; col++) {
                 drawBrick(
-                        rowX + brickWidth * col,
+                        rowX + BRICK_WIDTH * col,
                         rowY,
-                        brickWidth,
-                        brickHeight,
-                        fillColor,
-                        outlineColor
+                        BRICK_WIDTH,
+                        BRICK_HEIGHT,
+                        BRICK_FILL_COLOR,
+                        BRICK_OUTLINE_COLOR
                 );
             }
         }
