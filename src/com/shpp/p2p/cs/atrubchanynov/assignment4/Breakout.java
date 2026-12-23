@@ -169,12 +169,12 @@ public class Breakout extends WindowProgram {
     /**
      * The number of bricks left in the game
      */
-    private int bricksLeft = 0;
+    private int bricksLeft;
 
     /**
      * The game score
      */
-    private int score = 0;
+    private int score;
 
     /**
      * The ball
@@ -191,6 +191,11 @@ public class Breakout extends WindowProgram {
      */
     private GLabel scoreLabel;
 
+    /**
+     * The generator instance
+     */
+    private final RandomGenerator rgen = RandomGenerator.getInstance();
+
 
     @Override
     public void run() {
@@ -203,14 +208,13 @@ public class Breakout extends WindowProgram {
     /**
      * Moves the paddle to follow the mouse stopping at the horizontal window sides.
      * Clamps the position so the paddle stays inside the window even if the mouse moves fast or leaves it.
-     * when moving a mouse fast.
      *
      * @param mouseEvent the event to be processed
      */
     public void mouseMoved(MouseEvent mouseEvent) {
         double x = mouseEvent.getX() - paddle.getWidth() / 2;
 
-        x = Math.max(0, Math.min(x, getWidth() - paddle.getWidth()));
+        x = Math.clamp(x, 0, getWidth() - paddle.getWidth());
         paddle.setLocation(x, paddle.getY());
     }
 
@@ -235,8 +239,8 @@ public class Breakout extends WindowProgram {
                 WALL_OFFSET_Y
         );
         createBall(
-                (double) (getWidth() - BALL_DIAMETER) / 2,
-                (double) (getHeight() - BALL_DIAMETER) / 2,
+                (getWidth() - BALL_DIAMETER) / 2.0,
+                (getHeight() - BALL_DIAMETER) / 2.0,
                 BALL_DIAMETER);
         createLabels();
         addMouseListeners();
@@ -266,7 +270,6 @@ public class Breakout extends WindowProgram {
      * Generates the random x velocity
      */
     private void generateVelocityX() {
-        RandomGenerator rgen = RandomGenerator.getInstance();
         vx = rgen.nextDouble(MIN_BALL_SPEED_X, MAX_BALL_SPEED_X);
         if (rgen.nextBoolean())
             vx = -vx;
@@ -286,7 +289,8 @@ public class Breakout extends WindowProgram {
             bounceOffWalls();
             handleCollision();
 
-            if (isBallBelowWindow()) {
+            boolean isBallBelowWindow = ball.getY() + ball.getHeight() >= getHeight();
+            if (isBallBelowWindow) {
                 turnsLeft--;
                 if (turnsLeft > 0) {
                     updateLabels(turnsLeft);
@@ -305,7 +309,7 @@ public class Breakout extends WindowProgram {
      * Resets the ball each failed turn
      */
     private void serveBall() {
-        ball.setLocation((double) (getWidth() - BALL_DIAMETER) / 2, (double) (getHeight() - BALL_DIAMETER) / 2);
+        ball.setLocation((getWidth() - BALL_DIAMETER) / 2.0, (getHeight() - BALL_DIAMETER) / 2.0);
         generateVelocityX();
         waitForClick();
     }
@@ -337,15 +341,6 @@ public class Breakout extends WindowProgram {
     }
 
     /**
-     * Detects if the ball moved below the bottom of the window
-     *
-     * @return true if the ball moves below the bottom of the window
-     */
-    private boolean isBallBelowWindow() {
-        return ball.getY() + ball.getHeight() >= getHeight();
-    }
-
-    /**
      * Describes the interaction with the colliding object
      * It is used Math.abs to update vy for the paddle to avoid a ball sliding on the paddle
      */
@@ -355,11 +350,20 @@ public class Breakout extends WindowProgram {
         if (collider == paddle) {
             vy = -Math.abs(vy);
         } else if (collider instanceof GRect) {
-            score += BrickType.pointsOf(collider.getColor());
-            remove(collider);
-            bricksLeft--;
-            vy = -vy;
+            handleBrickCollision(collider);
         }
+    }
+
+    /**
+     * Contains the logic when the ball hits the brick
+     *
+     * @param brick the brick that was hit
+     */
+    private void handleBrickCollision(GObject brick) {
+        score += BrickType.pointsOf(brick.getColor());
+        remove(brick);
+        bricksLeft--;
+        vy = -vy;
     }
 
     /**
