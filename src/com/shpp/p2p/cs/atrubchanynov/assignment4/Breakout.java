@@ -200,8 +200,8 @@ public class Breakout extends WindowProgram {
     @Override
     public void run() {
         setUpGame();
-        boolean isWon = playGame();
-        String template = isWon ? WIN_TEMPLATE : LOSE_TEMPLATE;
+        playGame();
+        String template = bricksLeft == 0 ? WIN_TEMPLATE : LOSE_TEMPLATE;
         printResult(String.format(template, score));
     }
 
@@ -211,6 +211,7 @@ public class Breakout extends WindowProgram {
      *
      * @param mouseEvent the event to be processed
      */
+    @Override
     public void mouseMoved(MouseEvent mouseEvent) {
         double x = mouseEvent.getX() - paddle.getWidth() / 2;
 
@@ -276,11 +277,12 @@ public class Breakout extends WindowProgram {
     }
 
     /**
-     * Describes the game logic
-     *
-     * @return true if all bricks were destroyed
+     * Runs the main game loop until all turns are used or all bricks are eliminated.
+     * Each serve waits for a mouse click. On every frame the method moves the ball,
+     * handles collisions with the walls and game objects, and refreshes the labels.
+     * The player loses a turn when the ball reaches the bottom of the window.
      */
-    private boolean playGame() {
+    private void playGame() {
         int turnsLeft = TURNS;
         serveBall();
 
@@ -301,8 +303,6 @@ public class Breakout extends WindowProgram {
             updateLabels(turnsLeft);
             pause(PAUSE_TIME);
         }
-
-        return bricksLeft == 0;
     }
 
     /**
@@ -331,26 +331,51 @@ public class Breakout extends WindowProgram {
      * Describes the interaction with the window sides
      */
     private void bounceOffWalls() {
-        if (ball.getX() <= 0 || ball.getX() + ball.getWidth() >= getWidth()) {
-            vx = -vx;
+        if (ball.getX() <= 0) {
+            vx = Math.abs(vx);
+        } else if (ball.getX() + ball.getWidth() >= getWidth()) {
+            vx = -Math.abs(vx);
         }
 
         if (ball.getY() <= 0) {
-            vy = -vy;
+            vy = Math.abs(vy);
         }
     }
 
     /**
      * Describes the interaction with the colliding object
-     * It is used Math.abs to update vy for the paddle to avoid a ball sliding on the paddle
      */
     private void handleCollision() {
         GObject collider = getCollidingObject();
 
         if (collider == paddle) {
-            vy = -Math.abs(vy);
+            handlePaddleCollision();
         } else if (collider instanceof GRect) {
             handleBrickCollision(collider);
+        }
+    }
+
+    /**
+     * Contains the logic when the ball hits the paddle.
+     * Uses Math.abs when bouncing off the paddle so the ball doesn't get stuck sliding on it.
+     */
+    private void handlePaddleCollision() {
+        double overlapLeft = ball.getX() + ball.getWidth() - paddle.getX();
+        double overlapRight = paddle.getX() + paddle.getWidth() - ball.getX();
+        double overlapTop = ball.getY() + ball.getHeight() - paddle.getY();
+
+        double minXOverlap = Math.min(overlapLeft, overlapRight);
+        if (minXOverlap < overlapTop) {
+            if (overlapLeft < overlapRight) {
+                vx = -Math.abs(vx);
+                ball.setLocation(paddle.getX() - ball.getWidth(), ball.getY());
+            } else {
+                vx = Math.abs(vx);
+                ball.setLocation(paddle.getX() + paddle.getWidth(), ball.getY());
+            }
+        } else {
+            vy = -Math.abs(vy);
+            ball.setLocation(ball.getX(), paddle.getY() - ball.getHeight());
         }
     }
 
